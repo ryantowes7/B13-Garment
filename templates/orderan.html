@@ -1,0 +1,1345 @@
+{% extends 'base.html' %}
+{% block title %}Input Orderan{% endblock %}
+{% block content %}
+
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
+<script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+
+<div class="orderan-center">
+  <form method="POST" id="formOrderan" class="form-orderan" enctype="multipart/form-data">
+    <!-- DATA PEMESAN -->
+    <div class="form-section">
+      <h2>Data Pemesan</h2>
+      <div class="input-group">
+        <label>Nama</label>
+        <input type="text" name="nama" required>
+      </div>
+      <div class="input-group">
+        <label>No HP</label>
+        <input type="text" name="nohp" required>
+      </div>
+      <div class="input-group">
+        <label>Alamat</label>
+        <textarea name="alamat" rows="2" required></textarea>
+      </div>
+    </div>
+
+    <!-- DATA PESANAN -->
+    <div class="form-section">
+      <h2>Data Pesanan</h2>
+      <div id="pesananContainer">
+        <!-- Pesanan akan ditambahkan secara dinamis di sini -->
+      </div>
+      <button type="button" class="btn-add" onclick="tambahPesanan()"><i class="fas fa-plus"></i> Tambah Pesanan</button>
+    </div>
+
+    <!-- DP, TANGGAL, GAMBAR -->
+    <div class="form-section">
+      <h2>Pembayaran & Tanggal</h2>
+      <div class="input-group">
+        <label>DP (Rp)</label>
+        <input type="number" name="dp" id="dpInput" min="0" required>
+      </div>
+      <div class="input-row">
+        <div class="input-group">
+          <label>Tanggal Pemesanan</label>
+          <input type="date" name="tanggal_pesan" required>
+        </div>
+        <div class="input-group">
+          <label>Deadline</label>
+          <input type="date" name="deadline" required>
+        </div>
+      </div>
+      <div class="input-group">
+        <label>Gambar Mockup</label>
+        <input type="file" name="gambar_mockup" accept="image/*">
+      </div>
+    </div>
+
+    <!-- BIAYA PRODUKSI -->
+    <div class="form-section">
+      <h2>Biaya Produksi</h2>
+      <div>
+        <label class="mini-label">Percetakan</label>
+        <div id="percetakanContainer"></div>
+        <button type="button" class="btn-add" onclick="tambahPercetakanRow()"><i class="fas fa-plus"></i> Tambah Percetakan</button>
+      </div>
+      <div style="margin-top:16px;">
+        <label class="mini-label">Jasa</label>
+        <div id="jasaContainer"></div>
+        <button type="button" class="btn-add" onclick="tambahJasaRow()"><i class="fas fa-plus"></i> Tambah Jasa</button>
+      </div>
+    </div>
+
+    <!-- RINGKASAN -->
+    <div class="form-summary">
+      <h3>Ringkasan Order</h3>
+      <div id="ringkasanOrder"></div>
+      <h3>Total Tagihan</h3>
+      <div id="totalTagihan">Rp 0</div>
+      <h3>Total Biaya Produksi</h3>
+      <div id="totalBiayaProduksi">Rp 0</div>
+    </div>
+
+    <div class="form-actions">
+      <button type="button" class="btn btn-back" onclick="window.history.back()"><i class="fas fa-arrow-left"></i> Kembali</button>
+      <button type="submit" class="btn btn-primary"><i class="fas fa-save"></i> Simpan Order</button>
+    </div>
+  </form>
+</div>
+
+<!-- ===================== STYLE ===================== -->
+<style>
+.orderan-center {
+  width: 100%;
+  max-width: 900px;
+  min-width: 350px;
+  margin: 0 auto;
+}
+.form-orderan {
+  background: #fff;
+  border-radius: 9px;
+  box-shadow: 0 2px 12px rgba(44,62,80,0.07);
+  padding: 32px 38px 20px 38px;
+}
+.form-section { margin-bottom: 28px; }
+.form-section h2 {
+  font-size: 1.13em;
+  margin-bottom: 13px;
+  color: #234; 
+  letter-spacing: 0.5px;
+}
+.input-group {
+  margin-bottom: 13px;
+  display: flex;
+  flex-direction: column;
+}
+.input-group label, .input-row label {
+  font-size: 15px;
+  font-weight: 500;
+  margin-bottom: 6px;
+  color: #333;
+}
+.mini-label {
+  font-size: 12px !important;
+  font-weight: 600;
+  color: #666;
+}
+.input-row {
+  display: flex;
+  gap: 18px;
+}
+.input-row .input-group { flex: 1; }
+input[type="text"], input[type="number"], input[type="date"], select, textarea {
+  width: 100%;
+  padding: 9px 11px;
+  border: 1px solid #ddd;
+  border-radius: 5px;
+  font-size: 15px;
+  transition: border .18s;
+  background: #fafbfc;
+}
+input[type="number"]::-webkit-inner-spin-button { opacity: .6; }
+textarea { resize: vertical; min-height: 42px; }
+input:focus, select:focus, textarea:focus {
+  border-color: #3498db;
+  outline: none;
+}
+.big-dropdown { min-width: 270px; max-width: 450px; }
+.horizontal-flex {
+  display: flex;
+  gap: 15px;
+  align-items: flex-end;
+}
+.horizontal-flex > * { flex: 1; }
+.detail-mini-label {
+  font-size: 13px;
+  color: #555;
+  font-weight: 500;
+  margin-bottom: 2px;
+}
+.detail-row {
+  display: flex;
+  gap: 14px;
+  align-items: flex-end;
+  margin-bottom: 10px;
+}
+.detail-row input, .detail-row select { min-width: 0; }
+.btn-add, .btn-del {
+  background: #3498db;
+  color: #fff;
+  border: none;
+  border-radius: 5px;
+  padding: 7px 15px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  margin-top: 6px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  transition: background 0.2s;
+}
+.btn-add { background: #3498db; }
+.btn-add:hover { background: #217dbb; }
+.btn-del {
+  background: #e74c3c;
+  border-radius: 50%;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  justify-content: center;
+  font-size: 17px;
+}
+.btn-del:hover { background: #c0392b;}
+.size-checkbox-group {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 5px;
+}
+.size-list-row {
+  display: flex;
+  gap: 9px;
+  align-items: center;
+}
+.size-list-row input[type="number"] { width: 56px; }
+.custom-size-label-row > div {
+  padding-left: 4px;
+}
+.custom-size-list-row {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin: 4px 0;
+}
+
+.size-list-label-row {
+  display: flex;
+  gap: 9px;
+  align-items: center;
+  margin: 2px 0 2px 0;
+  font-size: 13px;
+  font-weight: bold;
+  color: #888;
+}
+.size-label {
+  text-align: center;
+  flex: 1;
+  min-width: 36px;
+}
+
+.form-summary {
+  background: #f8f9fa;
+  padding: 16px;
+  border-radius: 7px;
+  margin-top: 18px;
+  border-left: 4px solid #3498db;
+  font-size: 15px;
+}
+
+/* New styles for multiple orders */
+.pesanan-group {
+  border: 1px solid #ddd;
+  border-radius: 8px;
+  padding: 15px;
+  margin-bottom: 20px;
+  background-color: #f9f9f9;
+}
+.pesanan-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 15px;
+}
+.pesanan-header h3 {
+  margin: 0;
+  font-size: 1.1em;
+  color: #234;
+}
+
+@media (max-width: 1000px) {
+  .orderan-center { max-width: 99vw; padding: 0 2vw;}
+  .form-orderan { padding: 10px 2vw; }
+  .big-dropdown { min-width: 90vw; }
+  .input-row, .horizontal-flex, .detail-row { flex-direction: column; gap: 7px;}
+}
+
+.size-grid-label, .size-grid-row {
+  display: grid;
+  grid-template-columns: 80px 60px 60px 60px 60px 60px 110px;
+  gap: 8px;
+  align-items: center;
+}
+.size-grid-label {
+  font-size: 13px;
+  color: #888;
+  font-weight: bold;
+  margin-bottom: 3px;
+  margin-top: 3px;
+}
+.size-grid-row input[type="number"] {
+  width: 100%;
+  box-sizing: border-box;
+  text-align: center;
+}
+.size-grid-row button.btn-add {
+  padding: 4px 10px;
+  font-size: 14px;
+}
+/* Select2 styling */
+.select2-container {
+  width: 100% !important;
+}
+.select2-selection {
+  height: 38px !important;
+  padding: 6px 12px !important;
+  border: 1px solid #ddd !important;
+  border-radius: 5px !important;
+  background-color: #fafbfc !important;
+}
+.select2-selection__arrow {
+  height: 36px !important;
+}
+.select2-dropdown {
+  border: 1px solid #ddd !important;
+  border-radius: 5px !important;
+}
+.select2-search__field {
+  padding: 6px !important;
+}
+</style>
+
+<!-- ===================== JAVASCRIPT ===================== -->
+<script>
+const katalogProduk = {{ katalog_produk|tojson|safe }};
+const katalogPercetakan = {{ katalog_percetakan|tojson|safe }};
+const katalogJasa = {{ katalog_jasa|tojson|safe }};
+const bahanByTokoJenis = {{ bahan_by_toko_jenis|tojson|safe }};
+
+// Initialize first order on page load
+document.addEventListener('DOMContentLoaded', function() {
+  // Pastikan jQuery sudah dimuat
+  if (!window.jQuery) {
+    console.error('jQuery is not loaded!');
+    return;
+  }
+  tambahPesanan();
+});
+
+// MULTIPLE ORDER FUNCTIONS
+function tambahPesanan() {
+  const container = document.getElementById('pesananContainer');
+  const idx = Date.now();
+  
+  const pesananHTML = `
+    <div class="pesanan-group" id="pesananGroup${idx}">
+      <div class="pesanan-header">
+        <h3>Pesanan #${container.children.length + 1}</h3>
+        <button type="button" class="btn-del" onclick="hapusPesanan('pesananGroup${idx}')">
+          <i class="fas fa-trash"></i>
+        </button>
+      </div>
+      <div class="input-group">
+        <label>Jenis Produk</label>
+        <select name="pesanan[${idx}][jenis_produk]" onchange="renderDetailPesanan(this.value, '${idx}')" required>
+          <option value="">-- Pilih Produk --</option>
+          <option value="Garment">Garment</option>
+          <option value="Advertising">Advertising</option>
+          <option value="Jasa">Jasa</option>
+        </select>
+      </div>
+      <div id="produkDetailContainer${idx}"></div>
+    </div>
+  `;
+  
+  container.insertAdjacentHTML('beforeend', pesananHTML);
+}
+
+function hapusPesanan(id) {
+  const container = document.getElementById('pesananContainer');
+  if (container.children.length <= 1) {
+    alert('Minimal harus ada satu pesanan');
+    return;
+  }
+  
+  if (confirm('Apakah Anda yakin ingin menghapus pesanan ini?')) {
+    document.getElementById(id).remove();
+    
+    // Re-number remaining orders
+    const orders = container.querySelectorAll('.pesanan-group');
+    orders.forEach((order, index) => {
+      order.querySelector('h3').textContent = `Pesanan #${index + 1}`;
+    });
+    
+    renderRingkasanOrder();
+  }
+}
+
+// RENDER DETAIL PESANAN BASED ON PRODUCT TYPE
+function renderDetailPesanan(jenis, idx) {
+  const c = document.getElementById(`produkDetailContainer${idx}`);
+  c.innerHTML = '';
+  if (!jenis) return;
+
+  // --- Garment ---
+  if (jenis === 'Garment') {
+    c.innerHTML = `
+      <label class="mini-label" style="margin-bottom:2px;margin-top:10px;">Detail Pesanan</label>
+      <div class="horizontal-flex detail-row">
+        <div>
+          <label class="detail-mini-label">Jenis</label>
+          <select name="pesanan[${idx}][jenis]" id="jenisSelectGarment${idx}" required></select>
+        </div>
+        <div>
+          <label class="detail-mini-label">Model</label>
+          <select name="pesanan[${idx}][model]" id="modelSelectGarment${idx}" required></select>
+        </div>
+        <div>
+          <label class="detail-mini-label">Tipe/Desain</label>
+          <select name="pesanan[${idx}][tipe_desain]" id="tipeSelectGarment${idx}" required></select>
+        </div>
+      </div>
+      <label class="mini-label" style="margin-bottom:2px;margin-top:14px;">Bahan Utama</label>
+      <div class="horizontal-flex detail-row">
+        <div>
+          <label class="detail-mini-label">Toko</label>
+          <select name="pesanan[${idx}][toko]" id="tokoSelect${idx}" required>
+            <option value="">-- Toko --</option>
+            {% for toko in daftar_toko %}
+            <option value="{{ toko }}">{{ toko }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div>
+          <label class="detail-mini-label">Jenis Kain</label>
+          <select name="pesanan[${idx}][jenis_kain]" id="jenisKainSelect${idx}" required><option value="">-- Jenis --</option></select>
+        </div>
+        <div>
+          <label class="detail-mini-label">Warna</label>
+          <select name="pesanan[${idx}][warna]" id="warnaKainSelect${idx}" required><option value="">-- Warna --</option></select>
+        </div>
+      </div>
+      <label class="mini-label" style="margin-bottom:2px;margin-top:14px;">Bahan Tambahan</label>
+      <div class="horizontal-flex detail-row">
+        <div style="flex:1;">
+          <div id="bahanTambahanContainer${idx}"></div>
+          <button type="button" class="btn-add" onclick="tambahBahanTambahan('${idx}')"><i class="fas fa-plus"></i> Tambah</button>
+        </div>
+      </div>
+      <label class="mini-label" style="margin-bottom:2px;margin-top:14px;">Ukuran</label>
+      <div>
+        <div class="size-checkbox-group">
+          <label><input type="checkbox" id="cbPendek${idx}" onchange="toggleUkuran('pendek', '${idx}')" checked> Lengan Pendek</label>
+          <label><input type="checkbox" id="cbPanjang${idx}" onchange="toggleUkuran('panjang', '${idx}')" checked> Lengan Panjang</label>
+        </div>
+        <div id="ukuranPendek${idx}" style="display:block;">
+          <div class="size-grid-label">
+            <span></span>
+            <span>XS</span>
+            <span>S</span>
+            <span>M</span>
+            <span>L</span>
+            <span>XL</span>
+            <span></span>
+          </div>
+          <div class="size-grid-row">
+            <span>Pendek:</span>
+            <input type="number" min="0" name="pesanan[${idx}][ukuran_pendek_XS]" value="0">
+            <input type="number" min="0" name="pesanan[${idx}][ukuran_pendek_S]" value="0">
+            <input type="number" min="0" name="pesanan[${idx}][ukuran_pendek_M]" value="0">
+            <input type="number" min="0" name="pesanan[${idx}][ukuran_pendek_L]" value="0">
+            <input type="number" min="0" name="pesanan[${idx}][ukuran_pendek_XL]" value="0">
+            <button type="button" class="btn-add" onclick="tambahCustomSize('pendek', '${idx}')"><i class="fas fa-plus"></i> Custom</button>
+          </div>
+          <div id="custom-sizes-pendek${idx}"></div>
+        </div>
+        <div id="ukuranPanjang${idx}" style="display:block;">
+          <div class="size-grid-label">
+            <span></span>
+            <span>XS</span>
+            <span>S</span>
+            <span>M</span>
+            <span>L</span>
+            <span>XL</span>
+            <span></span>
+          </div>
+          <div class="size-grid-row">
+            <span>Panjang:</span>
+            <input type="number" min="0" name="pesanan[${idx}][ukuran_panjang_XS]" value="0">
+            <input type="number" min="0" name="pesanan[${idx}][ukuran_panjang_S]" value="0">
+            <input type="number" min="0" name="pesanan[${idx}][ukuran_panjang_M]" value="0">
+            <input type="number" min="0" name="pesanan[${idx}][ukuran_panjang_L]" value="0">
+            <input type="number" min="0" name="pesanan[${idx}][ukuran_panjang_XL]" value="0">
+            <button type="button" class="btn-add" onclick="tambahCustomSize('panjang', '${idx}')"><i class="fas fa-plus"></i> Custom</button>
+          </div>
+          <div id="custom-sizes-panjang${idx}"></div>
+        </div>
+      </div>
+      <div style="margin:7px 0 2px 0;">
+        <label class="detail-mini-label">Ukuran Lainnya</label>
+        <div id="ukuranLainnyaContainer${idx}"></div>
+        <button type="button" class="btn-add" style="padding:5px 12px;" onclick="tambahUkuranLainnya('${idx}')"><i class="fas fa-plus"></i> Tambah Ukuran Lainnya</button>
+      </div>
+      <div class="horizontal-flex detail-row">
+        <div>
+          <label class="detail-mini-label">Harga Satuan Lengan Pendek (Rp)</label>
+          <input type="number" name="pesanan[${idx}][harga_satuan_pendek]" min="0" value="0">
+        </div>
+        <div>
+          <label class="detail-mini-label">Harga Satuan Lengan Panjang (Rp)</label>
+          <input type="number" name="pesanan[${idx}][harga_satuan_panjang]" min="0" value="0">
+        </div>
+      </div>
+    `;
+    isiDropdownProduk('Garment', idx);
+    setupBahanDropdown(idx);
+  }
+
+  // --- Advertising ---
+  else if (jenis === 'Advertising') {
+    c.innerHTML = `
+      <label class="mini-label" style="margin-bottom:2px;margin-top:14px;">Detail Produk</label>
+      <div class="horizontal-flex detail-row">
+        <div>
+          <label class="detail-mini-label">Jenis</label>
+          <select name="pesanan[${idx}][jenis]" id="jenisSelectAdv${idx}" required></select>
+        </div>
+        <div>
+          <label class="detail-mini-label">Model</label>
+          <select name="pesanan[${idx}][model]" id="modelSelectAdv${idx}" required></select>
+        </div>
+        <div>
+          <label class="detail-mini-label">Tipe/Desain</label>
+          <select name="pesanan[${idx}][tipe_desain]" id="tipeSelectAdv${idx}" required></select>
+        </div>
+      </div>
+      <label class="mini-label" style="margin-bottom:2px;margin-top:14px;">Detail Pesanan Advertising</label>
+      <div id="advertisingDetailContainer${idx}"></div>
+      <button type="button" class="btn-add" onclick="tambahAdvertisingDetail('${idx}')"><i class="fas fa-plus"></i> Tambah Item</button>
+    `;
+    isiDropdownProdukAdvJasa('Advertising', idx);
+    tambahAdvertisingDetail(idx);
+  }
+
+  // --- Jasa ---
+  else if (jenis === 'Jasa') {
+    c.innerHTML = `
+      <label class="mini-label" style="margin-bottom:2px;margin-top:14px;">Detail Produk</label>
+      <div class="horizontal-flex detail-row">
+        <div>
+          <label class="detail-mini-label">Jenis</label>
+          <select name="pesanan[${idx}][jenis]" id="jenisSelectJasa${idx}" required></select>
+        </div>
+        <div>
+          <label class="detail-mini-label">Model</label>
+          <select name="pesanan[${idx}][model]" id="modelSelectJasa${idx}" required></select>
+        </div>
+        <div>
+          <label class="detail-mini-label">Tipe/Desain</label>
+          <select name="pesanan[${idx}][tipe_desain]" id="tipeSelectJasa${idx}" required></select>
+        </div>
+      </div>
+      <label class="mini-label" style="margin-bottom:2px;margin-top:14px;">Detail Pesanan Jasa</label>
+      <div id="jasaDetailContainer${idx}"></div>
+      <button type="button" class="btn-add" onclick="tambahJasaDetail('${idx}')"><i class="fas fa-plus"></i> Tambah Item</button>
+    `;
+    isiDropdownProdukAdvJasa('Jasa', idx);
+    tambahJasaDetail(idx);
+  }
+  
+  renderRingkasanOrder();
+}
+
+// Dropdown Produk Advertising/Jasa
+// --- Dropdown Produk Advertising/Jasa ---
+function isiDropdownProdukAdvJasa(type, idx) {
+  const jenisSel = document.getElementById(`jenisSelect${type==='Advertising'?'Adv':'Jasa'}${idx}`);
+  const modelSel = document.getElementById(`modelSelect${type==='Advertising'?'Adv':'Jasa'}${idx}`);
+  const tipeSel = document.getElementById(`tipeSelect${type==='Advertising'?'Adv':'Jasa'}${idx}`);
+  
+  let jenisArr = [...new Set(katalogProduk.filter(p => p.produk === type).map(p => p.jenis))];
+  jenisSel.innerHTML = '<option value="">-- Pilih --</option>' + jenisArr.map(j => `<option value="${j}">${j}</option>`).join('');
+  
+  // Inisialisasi Select2
+  $(jenisSel).select2({
+    placeholder: "Pilih Jenis",
+    allowClear: true
+  });
+  
+  jenisSel.onchange = function() {
+    let selJenis = this.value;
+    let modelArr = [...new Set(katalogProduk.filter(p => p.produk === type && p.jenis === selJenis).map(p => p.model))];
+    modelSel.innerHTML = '<option value="">-- Pilih --</option>' + modelArr.map(m => `<option value="${m}">${m}</option>`).join('');
+    
+    // Inisialisasi Select2 untuk model
+    $(modelSel).select2({
+      placeholder: "Pilih Model",
+      allowClear: true
+    });
+    
+    modelSel.dispatchEvent(new Event('change'));
+  };
+  
+  modelSel.onchange = function() {
+    let selJenis = jenisSel.value;
+    let selModel = this.value;
+    let tipeArr = [...new Set(katalogProduk.filter(p => p.produk === type && p.jenis === selJenis && p.model === selModel).map(p => p.tipe_desain))];
+    tipeSel.innerHTML = '<option value="">-- Pilih --</option>' + tipeArr.map(t => `<option value="${t}">${t}</option>`).join('');
+    
+    // Inisialisasi Select2 untuk tipe
+    $(tipeSel).select2({
+      placeholder: "Pilih Tipe/Desain",
+      allowClear: true
+    });
+  };
+  
+  jenisSel.dispatchEvent(new Event('change'));
+}
+
+// --- Dropdown Produk Garment ---
+function isiDropdownProduk(jenis, idx) {
+  const jenisSel = document.getElementById(`jenisSelectGarment${idx}`);
+  const modelSel = document.getElementById(`modelSelectGarment${idx}`);
+  const tipeSel = document.getElementById(`tipeSelectGarment${idx}`);
+  if (!jenisSel) return;
+  
+  let jenisArr = [...new Set(katalogProduk.filter(p => p.produk === jenis).map(p => p.jenis))];
+  jenisSel.innerHTML = '<option value="">-- Pilih --</option>' + jenisArr.map(j => `<option value="${j}">${j}</option>`).join('');
+  
+  // Inisialisasi Select2
+  if (window.jQuery) {
+    jQuery(jenisSel).select2({
+      placeholder: "Pilih Jenis",
+      allowClear: true
+    });
+  }
+  
+  jenisSel.onchange = function() {
+    let selJenis = this.value;
+    let modelArr = [...new Set(katalogProduk.filter(p => p.produk === jenis && p.jenis === selJenis).map(p => p.model))];
+    modelSel.innerHTML = '<option value="">-- Pilih --</option>' + modelArr.map(m => `<option value="${m}">${m}</option>`).join('');
+    
+    // Inisialisasi Select2 untuk model
+    if (window.jQuery) {
+      jQuery(modelSel).select2({
+        placeholder: "Pilih Model",
+        allowClear: true
+      });
+    }
+    
+    modelSel.dispatchEvent(new Event('change'));
+  };
+  
+  modelSel.onchange = function() {
+    let selJenis = jenisSel.value;
+    let selModel = this.value;
+    let tipeArr = [...new Set(katalogProduk.filter(p => p.produk === jenis && p.jenis === selJenis && p.model === selModel).map(p => p.tipe_desain))];
+    tipeSel.innerHTML = '<option value="">-- Pilih --</option>' + tipeArr.map(t => `<option value="${t}">${t}</option>`).join('');
+    
+    // Inisialisasi Select2 untuk tipe
+    if (window.jQuery) {
+      jQuery(tipeSel).select2({
+        placeholder: "Pilih Tipe/Desain",
+        allowClear: true
+      });
+    }
+  };
+  
+  jenisSel.dispatchEvent(new Event('change'));
+}
+
+// --- Dropdown Bahan ---
+function setupBahanDropdown(idx) {
+  const tokoSel = document.getElementById(`tokoSelect${idx}`);
+  const jenisSel = document.getElementById(`jenisKainSelect${idx}`);
+  const warnaSel = document.getElementById(`warnaKainSelect${idx}`);
+  
+  // Inisialisasi Select2 untuk toko
+  if (window.jQuery) {
+    jQuery(tokoSel).select2({
+      placeholder: "Pilih Toko",
+      allowClear: true
+    });
+  }
+  
+  tokoSel.onchange = function() {
+    jenisSel.innerHTML = '<option value="">-- Jenis --</option>';
+    warnaSel.innerHTML = '<option value="">-- Warna --</option>';
+    if (bahanByTokoJenis[tokoSel.value]) {
+      Object.keys(bahanByTokoJenis[tokoSel.value]).forEach(jn => {
+        jenisSel.innerHTML += `<option value="${jn}">${jn}</option>`;
+      });
+    }
+    
+    // Inisialisasi Select2 untuk jenis
+    if (window.jQuery) {
+      jQuery(jenisSel).select2({
+        placeholder: "Pilih Jenis Kain",
+        allowClear: true
+      });
+    }
+  };
+  
+  jenisSel.onchange = function() {
+    warnaSel.innerHTML = '<option value="">-- Warna --</option>';
+    if (bahanByTokoJenis[tokoSel.value] && bahanByTokoJenis[tokoSel.value][jenisSel.value]) {
+      bahanByTokoJenis[tokoSel.value][jenisSel.value].forEach(wr => {
+        warnaSel.innerHTML += `<option value="${wr}">${wr}</option>`;
+      });
+    }
+    
+    // Inisialisasi Select2 untuk warna
+    if (window.jQuery) {
+      jQuery(warnaSel).select2({
+        placeholder: "Pilih Warna",
+        allowClear: true
+      });
+    }
+  };
+}
+
+// --- Bahan Tambahan ---
+function tambahBahanTambahan(idx) {
+  const c = document.getElementById(`bahanTambahanContainer${idx}`);
+  const bahanIdx = Date.now();
+  
+  c.innerHTML += `
+    <div class="detail-row" id="bahanTambahan${idx}_${bahanIdx}">
+      <select name="pesanan[${idx}][toko_tambahan][]" onchange="setupBahanTambahanJenis(this, '${idx}', '${bahanIdx}')">
+        <option value="">-- Toko --</option>
+        {% for toko in daftar_toko %}
+        <option value="{{ toko }}">{{ toko }}</option>
+        {% endfor %}
+      </select>
+      <select name="pesanan[${idx}][jenis_kain_tambahan][]" onchange="setupBahanTambahanWarna(this, '${idx}', '${bahanIdx}')">
+        <option value="">-- Jenis --</option>
+      </select>
+      <select name="pesanan[${idx}][warna_tambahan][]">
+        <option value="">-- Warna --</option>
+      </select>
+      <button type="button" class="btn-del" onclick="hapusElemen('bahanTambahan${idx}_${bahanIdx}')"><i class="fas fa-trash"></i></button>
+    </div>
+  `;
+  
+  // Inisialisasi Select2 untuk bahan tambahan
+  $(`#bahanTambahan${idx}_${bahanIdx} select[name="pesanan[${idx}][toko_tambahan][]"]`).select2({
+    placeholder: "Pilih Toko",
+    allowClear: true
+  });
+  
+  $(`#bahanTambahan${idx}_${bahanIdx} select[name="pesanan[${idx}][jenis_kain_tambahan][]"]`).select2({
+    placeholder: "Pilih Jenis",
+    allowClear: true
+  });
+  
+  $(`#bahanTambahan${idx}_${bahanIdx} select[name="pesanan[${idx}][warna_tambahan][]"]`).select2({
+    placeholder: "Pilih Warna",
+    allowClear: true
+  });
+}
+
+function setupBahanTambahanJenis(sel, idx, bahanIdx) {
+  const group = sel.parentNode;
+  const toko = sel.value;
+  const jenisSel = group.querySelector('select[name="pesanan['+idx+'][jenis_kain_tambahan][]"]');
+  const warnaSel = group.querySelector('select[name="pesanan['+idx+'][warna_tambahan][]"]');
+  
+  jenisSel.innerHTML = '<option value="">-- Jenis --</option>';
+  warnaSel.innerHTML = '<option value="">-- Warna --</option>';
+  
+  if (bahanByTokoJenis[toko]) {
+    Object.keys(bahanByTokoJenis[toko]).forEach(jn => {
+      jenisSel.innerHTML += `<option value="${jn}">${jn}</option>`;
+    });
+  }
+}
+
+function setupBahanTambahanWarna(sel, idx, bahanIdx) {
+  const group = sel.parentNode;
+  const toko = group.querySelector('select[name="pesanan['+idx+'][toko_tambahan][]"]').value;
+  const jenis = sel.value;
+  const warnaSel = group.querySelector('select[name="pesanan['+idx+'][warna_tambahan][]"]');
+  
+  warnaSel.innerHTML = '<option value="">-- Warna --</option>';
+  
+  if (bahanByTokoJenis[toko] && bahanByTokoJenis[toko][jenis]) {
+    bahanByTokoJenis[toko][jenis].forEach(wr => {
+      warnaSel.innerHTML += `<option value="${wr}">${wr}</option>`;
+    });
+  }
+}
+
+function hapusElemen(id) {
+  const el = document.getElementById(id);
+  if(el) el.parentNode.removeChild(el);
+}
+
+// --- Ukuran Lengan ---
+function toggleUkuran(jenis, idx) {
+  const show = document.getElementById(`cb${jenis.charAt(0).toUpperCase()+jenis.slice(1)}${idx}`).checked;
+  document.getElementById(`ukuran${jenis.charAt(0).toUpperCase()+jenis.slice(1)}${idx}`).style.display = show?'block':'none';
+  renderRingkasanOrder();
+}
+
+// --- Custom Size ---
+function tambahCustomSize(jenis, idx) {
+  const c = document.getElementById(`custom-sizes-${jenis}${idx}`);
+  const customIdx = Date.now();
+
+  // Tambahkan label kolom jika belum ada
+  if (!c.querySelector('.custom-size-label-row')) {
+    const label = document.createElement('div');
+    label.className = 'custom-size-label-row';
+    label.style = 'display:flex; gap:7px; margin-bottom:2px; font-size:13px; color:#666;';
+    label.innerHTML = `
+      <div style="flex:2;">Nama</div>
+      <div style="flex:1;">Jumlah</div>
+      <div style="flex:1;">Harga</div>
+      <div style="width:32px;"></div>
+    `;
+    c.appendChild(label);
+  }
+
+  // Tambahkan baris input custom size
+  const row = document.createElement('div');
+  row.className = 'custom-size-list-row';
+  row.id = `customSize${jenis}${idx}${customIdx}`;
+  row.innerHTML = `
+    <input type="text" name="pesanan[${idx}][custom_size_name_${jenis}][]" placeholder="Nama" required>
+    <input type="number" name="pesanan[${idx}][custom_size_qty_${jenis}][]" placeholder="Jumlah" min="0" value="0" required>
+    <input type="number" name="pesanan[${idx}][custom_size_harga_${jenis}][]" placeholder="Harga" min="0" value="0" required>
+    <button type="button" class="btn-del" onclick="hapusCustomSizeRow('${jenis}','${idx}','customSize${jenis}${idx}${customIdx}')"><i class="fas fa-trash"></i></button>
+  `;
+  c.appendChild(row);
+}
+
+function hapusCustomSizeRow(jenis, idx, rowId) {
+  const c = document.getElementById(`custom-sizes-${jenis}${idx}`);
+  const row = document.getElementById(rowId);
+  if (row) row.remove();
+
+  // Jika tidak ada lagi custom size, hapus label kolom
+  if (!c.querySelector('.custom-size-list-row')) {
+    const label = c.querySelector('.custom-size-label-row');
+    if (label) label.remove();
+  }
+}
+
+// --- Ukuran Lainnya ---
+function tambahUkuranLainnya(idx) {
+  const c = document.getElementById(`ukuranLainnyaContainer${idx}`);
+  const lainIdx = Date.now();
+  
+  c.innerHTML += `
+    <div class="custom-size-list-row" id="ukuranLainnya${idx}_${lainIdx}">
+      <input type="text" name="pesanan[${idx}][ukuran_lain_nama][]" placeholder="Nama Ukuran" required>
+      <input type="number" name="pesanan[${idx}][ukuran_lain_harga][]" placeholder="Harga" min="0" required>
+      <input type="number" name="pesanan[${idx}][ukuran_lain_jumlah][]" placeholder="Jumlah" min="0" required>
+      <button type="button" class="btn-del" onclick="hapusElemen('ukuranLainnya${idx}_${lainIdx}')"><i class="fas fa-trash"></i></button>
+    </div>
+  `;
+}
+
+// --- Advertising ---
+function tambahAdvertisingDetail(idx) {
+  const c = document.getElementById(`advertisingDetailContainer${idx}`);
+  const advIdx = Date.now();
+  
+  c.innerHTML += `
+    <div class="detail-row" id="advertisingItem${idx}_${advIdx}">
+      <input type="text" name="pesanan[${idx}][advertising_dimensi][]" placeholder="Dimensi" required>
+      <input type="number" name="pesanan[${idx}][advertising_harga][]" placeholder="Harga" min="0" required>
+      <input type="number" name="pesanan[${idx}][advertising_jumlah][]" placeholder="Jumlah" min="0" required>
+      <button type="button" class="btn-del" onclick="hapusElemen('advertisingItem${idx}_${advIdx}')"><i class="fas fa-trash"></i></button>
+    </div>
+  `;
+}
+
+// --- Jasa ---
+function tambahJasaDetail(idx) {
+  const c = document.getElementById(`jasaDetailContainer${idx}`);
+  const jasaIdx = Date.now();
+  
+  c.innerHTML += `
+    <div class="detail-row" id="jasaItem${idx}_${jasaIdx}">
+      <input type="number" name="pesanan[${idx}][jasa_harga][]" placeholder="Harga" min="0" required>
+      <input type="number" name="pesanan[${idx}][jasa_jumlah][]" placeholder="Jumlah" min="0" required>
+      <button type="button" class="btn-del" onclick="hapusElemen('jasaItem${idx}_${jasaIdx}')"><i class="fas fa-trash"></i></button>
+    </div>
+  `;
+}
+
+// --- Percetakan dan Jasa pada Biaya Produksi ---
+function tambahPercetakanRow() {
+  const c = document.getElementById('percetakanContainer');
+  const idx = Date.now();
+  
+  c.insertAdjacentHTML('beforeend', `
+    <div class="detail-row" id="percetakanRow${idx}">
+      <select name="percetakan_jenis[]" id="percetakan_jenis_${idx}" required>
+        <option value="">-- Jenis --</option>
+        ${[...new Set(katalogPercetakan.map(p=>p.jenis))].map(j=>`<option value="${j}">${j}</option>`).join('')}
+      </select>
+      <select name="percetakan_model[]" id="percetakan_model_${idx}" required>
+        <option value="">-- Model --</option>
+      </select>
+      <select name="percetakan_tipe[]" id="percetakan_tipe_${idx}" required>
+        <option value="">-- Tipe/Ukuran --</option>
+      </select>
+      <input type="number" name="percetakan_harga[]" placeholder="Harga" min="0" required>
+      <input type="number" name="percetakan_jumlah[]" placeholder="Jumlah" min="0" required>
+      <button type="button" class="btn-del" onclick="hapusElemen('percetakanRow${idx}')"><i class="fas fa-trash"></i></button>
+    </div>
+  `);
+
+  // Inisialisasi Select2
+  const jenisSelect = $(`#percetakan_jenis_${idx}`);
+  const modelSelect = $(`#percetakan_model_${idx}`);
+  const tipeSelect = $(`#percetakan_tipe_${idx}`);
+
+  jenisSelect.select2({
+    placeholder: "Pilih Jenis",
+    allowClear: true
+  });
+
+  modelSelect.select2({
+    placeholder: "Pilih Model",
+    allowClear: true
+  });
+
+  tipeSelect.select2({
+    placeholder: "Pilih Tipe/Ukuran",
+    allowClear: true
+  });
+
+  // Event handler untuk perubahan jenis
+  jenisSelect.on('change', function() {
+    const jenis = this.value;
+    modelSelect.empty().append('<option value="">-- Model --</option>');
+    
+    if (jenis) {
+      const models = [...new Set(katalogPercetakan
+        .filter(p => p.jenis === jenis)
+        .map(p => p.model))];
+      
+      models.forEach(model => {
+        modelSelect.append(`<option value="${model}">${model}</option>`);
+      });
+    }
+    
+    modelSelect.val('').trigger('change');
+  });
+
+  // Event handler untuk perubahan model
+  modelSelect.on('change', function() {
+    const jenis = jenisSelect.val();
+    const model = this.value;
+    tipeSelect.empty().append('<option value="">-- Tipe/Ukuran --</option>');
+    
+    if (jenis && model) {
+      katalogPercetakan
+        .filter(p => p.jenis === jenis && p.model === model)
+        .forEach(p => {
+          tipeSelect.append(`<option value="${p.tipe_ukuran}" data-harga="${p.harga}">${p.tipe_ukuran}</option>`);
+        });
+    }
+    
+    tipeSelect.val('').trigger('change');
+  });
+
+  // Event handler untuk perubahan tipe
+  tipeSelect.on('change', function() {
+    const selectedOption = $(this).find(':selected');
+    const harga = selectedOption.data('harga') || '';
+    $(this).closest('.detail-row').find('input[name="percetakan_harga[]"]').val(harga);
+    hitungTotalBiayaProduksi();
+  });
+}
+
+function tambahJasaRow() {
+  const c = document.getElementById('jasaContainer');
+  const idx = Date.now();
+  
+  c.insertAdjacentHTML('beforeend', `
+    <div class="detail-row" id="jasaRow${idx}">
+      <select name="jasa_jasa[]" id="jasa_jasa_${idx}" required>
+        <option value="">-- Jasa --</option>
+        ${[...new Set(katalogJasa.map(j=>j.jasa))].map(j=>`<option value="${j}">${j}</option>`).join('')}
+      </select>
+      <select name="jasa_jenis[]" id="jasa_jenis_${idx}" required>
+        <option value="">-- Jenis --</option>
+      </select>
+      <select name="jasa_tipe[]" id="jasa_tipe_${idx}" required>
+        <option value="">-- Tipe --</option>
+      </select>
+      <input type="number" name="jasa_harga[]" placeholder="Harga" min="0" required>
+      <input type="number" name="jasa_jumlah[]" placeholder="Jumlah" min="0" required>
+      <button type="button" class="btn-del" onclick="hapusElemen('jasaRow${idx}')"><i class="fas fa-trash"></i></button>
+    </div>
+  `);
+
+  // Inisialisasi Select2
+  const jasaSelect = $(`#jasa_jasa_${idx}`);
+  const jenisSelect = $(`#jasa_jenis_${idx}`);
+  const tipeSelect = $(`#jasa_tipe_${idx}`);
+
+  jasaSelect.select2({
+    placeholder: "Pilih Jasa",
+    allowClear: true
+  });
+
+  jenisSelect.select2({
+    placeholder: "Pilih Jenis",
+    allowClear: true
+  });
+
+  tipeSelect.select2({
+    placeholder: "Pilih Tipe",
+    allowClear: true
+  });
+
+  // Event handler untuk perubahan jasa
+  jasaSelect.on('change', function() {
+    const jasa = this.value;
+    jenisSelect.empty().append('<option value="">-- Jenis --</option>');
+    
+    if (jasa) {
+      const jenisList = [...new Set(katalogJasa
+        .filter(j => j.jasa === jasa)
+        .map(j => j.jenis))];
+      
+      jenisList.forEach(jenis => {
+        jenisSelect.append(`<option value="${jenis}">${jenis}</option>`);
+      });
+    }
+    
+    jenisSelect.val('').trigger('change');
+  });
+
+  // Event handler untuk perubahan jenis
+  jenisSelect.on('change', function() {
+    const jasa = jasaSelect.val();
+    const jenis = this.value;
+    tipeSelect.empty().append('<option value="">-- Tipe --</option>');
+    
+    if (jasa && jenis) {
+      katalogJasa
+        .filter(j => j.jasa === jasa && j.jenis === jenis)
+        .forEach(j => {
+          tipeSelect.append(`<option value="${j.tipe}" data-harga="${j.harga}">${j.tipe}</option>`);
+        });
+    }
+    
+    tipeSelect.val('').trigger('change');
+  });
+
+  // Event handler untuk perubahan tipe
+  tipeSelect.on('change', function() {
+    const selectedOption = $(this).find(':selected');
+    const harga = selectedOption.data('harga') || '';
+    $(this).closest('.detail-row').find('input[name="jasa_harga[]"]').val(harga);
+    hitungTotalBiayaProduksi();
+  });
+}
+
+// =========== RINGKASAN ORDER DINAMIS + TOTAL BIAYA PRODUKSI ===========
+function formatRupiah(angka) {
+  angka = angka || 0;
+  return "Rp " + (+angka).toLocaleString('id-ID');
+}
+
+function hitungTotalTagihan() {
+  let total = 0;
+  
+  // Loop melalui semua pesanan
+  document.querySelectorAll('.pesanan-group').forEach(pesananGroup => {
+    const idx = pesananGroup.id.replace('pesananGroup', '');
+    const jenisProduk = pesananGroup.querySelector(`select[name="pesanan[${idx}][jenis_produk]"]`)?.value;
+    
+    if (jenisProduk === 'Garment') {
+      let totalPesanan = 0;
+      
+      // Hitung lengan pendek (standar + custom)
+      let totalPendek = 0;
+      const hargaSatuanPendek = parseFloat(pesananGroup.querySelector(`input[name="pesanan[${idx}][harga_satuan_pendek]"]`)?.value || 0);
+      
+      // Ukuran standar pendek
+      ['XS','S','M','L','XL'].forEach(u => {
+        const qty = parseInt(pesananGroup.querySelector(`input[name="pesanan[${idx}][ukuran_pendek_${u}]"]`)?.value || 0);
+        totalPendek += qty * hargaSatuanPendek;
+      });
+      
+      // Custom size pendek
+      const customQtyPendek = pesananGroup.querySelectorAll(`input[name="pesanan[${idx}][custom_size_qty_pendek][]"]`);
+      const customHargaPendek = pesananGroup.querySelectorAll(`input[name="pesanan[${idx}][custom_size_harga_pendek][]"]`);
+      for (let i = 0; i < customQtyPendek.length; i++) {
+        const qty = parseInt(customQtyPendek[i]?.value || 0);
+        const harga = parseFloat(customHargaPendek[i]?.value || 0);
+        totalPendek += qty * harga;
+      }
+      
+      // Hitung lengan panjang (standar + custom)
+      let totalPanjang = 0;
+      const hargaSatuanPanjang = parseFloat(pesananGroup.querySelector(`input[name="pesanan[${idx}][harga_satuan_panjang]"]`)?.value || 0);
+      
+      // Ukuran standar panjang
+      ['XS','S','M','L','XL'].forEach(u => {
+        const qty = parseInt(pesananGroup.querySelector(`input[name="pesanan[${idx}][ukuran_panjang_${u}]"]`)?.value || 0);
+        totalPanjang += qty * hargaSatuanPanjang;
+      });
+      
+      // Custom size panjang
+      const customQtyPanjang = pesananGroup.querySelectorAll(`input[name="pesanan[${idx}][custom_size_qty_panjang][]"]`);
+      const customHargaPanjang = pesananGroup.querySelectorAll(`input[name="pesanan[${idx}][custom_size_harga_panjang][]"]`);
+      for (let i = 0; i < customQtyPanjang.length; i++) {
+        const qty = parseInt(customQtyPanjang[i]?.value || 0);
+        const harga = parseFloat(customHargaPanjang[i]?.value || 0);
+        totalPanjang += qty * harga;
+      }
+      
+      // Hitung ukuran lainnya
+      let totalLainnya = 0;
+      const hargaLain = pesananGroup.querySelectorAll(`input[name="pesanan[${idx}][ukuran_lain_harga][]"]`);
+      const qtyLain = pesananGroup.querySelectorAll(`input[name="pesanan[${idx}][ukuran_lain_jumlah][]"]`);
+      for (let i = 0; i < hargaLain.length; i++) {
+        const harga = parseFloat(hargaLain[i]?.value || 0);
+        const qty = parseInt(qtyLain[i]?.value || 0);
+        totalLainnya += harga * qty;
+      }
+      
+      totalPesanan = totalPendek + totalPanjang + totalLainnya;
+      total += totalPesanan;
+    }
+    else if (jenisProduk === 'Advertising') {
+      // Hitung untuk advertising
+      const dimensiList = pesananGroup.querySelectorAll(`input[name="pesanan[${idx}][advertising_dimensi][]"]`);
+      const hargaList = pesananGroup.querySelectorAll(`input[name="pesanan[${idx}][advertising_harga][]"]`);
+      const jumlahList = pesananGroup.querySelectorAll(`input[name="pesanan[${idx}][advertising_jumlah][]"]`);
+      
+      for (let i = 0; i < hargaList.length; i++) {
+        try {
+          const dimensi = dimensiList[i]?.value || '0';
+          const dimensiValue = dimensi.includes('x') ? 
+            parseFloat(dimensi.split('x')[0]) * parseFloat(dimensi.split('x')[1]) : 
+            parseFloat(dimensi);
+          const harga = parseFloat(hargaList[i]?.value || 0);
+          const jumlah = parseInt(jumlahList[i]?.value || 0);
+          total += dimensiValue * harga * jumlah;
+        } catch (e) {
+          console.error('Error menghitung advertising:', e);
+        }
+      }
+    }
+    else if (jenisProduk === 'Jasa') {
+      // Hitung untuk jasa
+      const hargaList = pesananGroup.querySelectorAll(`input[name="pesanan[${idx}][jasa_harga][]"]`);
+      const jumlahList = pesananGroup.querySelectorAll(`input[name="pesanan[${idx}][jasa_jumlah][]"]`);
+      
+      for (let i = 0; i < hargaList.length; i++) {
+        const harga = parseFloat(hargaList[i]?.value || 0);
+        const jumlah = parseInt(jumlahList[i]?.value || 0);
+        total += harga * jumlah;
+      }
+    }
+  });
+  
+  document.getElementById('totalTagihan').textContent = formatRupiah(total);
+}
+
+function renderRingkasanOrder() {
+  let html = '';
+  
+  // Data Pemesan
+  const nama = document.querySelector('[name="nama"]')?.value || '';
+  const nohp = document.querySelector('[name="nohp"]')?.value || '';
+  const alamat = document.querySelector('[name="alamat"]')?.value || '';
+  
+  html += `<b>Nama:</b> ${nama}<br>`;
+  html += `<b>No HP:</b> ${nohp}<br>`;
+  html += `<b>Alamat:</b> ${alamat}<br>`;
+  
+  // Data Pesanan
+  html += `<b>Jumlah Pesanan:</b> ${document.querySelectorAll('.pesanan-group').length} item<br>`;
+  
+  // Detail per pesanan
+  document.querySelectorAll('.pesanan-group').forEach((pesananGroup, index) => {
+    const idx = pesananGroup.id.replace('pesananGroup', '');
+    const jenisProduk = pesananGroup.querySelector(`select[name="pesanan[${idx}][jenis_produk]"]`)?.value || '-';
+    
+    html += `<hr style="margin:10px 0;border-color:#eee;">`;
+    html += `<b>Pesanan #${index + 1}:</b> ${jenisProduk}<br>`;
+    
+    if (jenisProduk === 'Garment') {
+      const jenis = pesananGroup.querySelector(`select[name="pesanan[${idx}][jenis]"]`)?.value || '-';
+      const model = pesananGroup.querySelector(`select[name="pesanan[${idx}][model]"]`)?.value || '-';
+      const tipe = pesananGroup.querySelector(`select[name="pesanan[${idx}][tipe_desain]"]`)?.value || '-';
+      
+      html += `<b>Detail:</b> ${jenis} / ${model} / ${tipe}<br>`;
+      
+      // Bahan utama
+      const toko = pesananGroup.querySelector(`select[name="pesanan[${idx}][toko]"]`)?.value || '-';
+      const kain = pesananGroup.querySelector(`select[name="pesanan[${idx}][jenis_kain]"]`)?.value || '-';
+      const warna = pesananGroup.querySelector(`select[name="pesanan[${idx}][warna]"]`)?.value || '-';
+      html += `<b>Bahan Utama:</b> ${toko} / ${kain} / ${warna}<br>`;
+      
+      // Ukuran dan harga
+      const hargaSatuanPendek = parseFloat(pesananGroup.querySelector(`input[name="pesanan[${idx}][harga_satuan_pendek]"]`)?.value || 0);
+      const hargaSatuanPanjang = parseFloat(pesananGroup.querySelector(`input[name="pesanan[${idx}][harga_satuan_panjang]"]`)?.value || 0);
+      
+      html += `<b>Harga Satuan:</b> Pendek: ${formatRupiah(hargaSatuanPendek)}, Panjang: ${formatRupiah(hargaSatuanPanjang)}<br>`;
+      
+      // Hitung jumlah per ukuran
+      let ukuranPendek = 0, ukuranPanjang = 0, ukuranLainnya = 0;
+      let subtotalPendek = 0, subtotalPanjang = 0, subtotalLainnya = 0;
+      
+      // Ukuran standar pendek
+      ['XS','S','M','L','XL'].forEach(u => {
+        const qty = parseInt(pesananGroup.querySelector(`input[name="pesanan[${idx}][ukuran_pendek_${u}]"]`)?.value || 0);
+        ukuranPendek += qty;
+        subtotalPendek += qty * hargaSatuanPendek;
+      });
+      
+      // Custom size pendek
+      const customQtyPendek = pesananGroup.querySelectorAll(`input[name="pesanan[${idx}][custom_size_qty_pendek][]"]`);
+      const customHargaPendek = pesananGroup.querySelectorAll(`input[name="pesanan[${idx}][custom_size_harga_pendek][]"]`);
+      for (let i = 0; i < customQtyPendek.length; i++) {
+        const qty = parseInt(customQtyPendek[i]?.value || 0);
+        const harga = parseFloat(customHargaPendek[i]?.value || 0);
+        ukuranPendek += qty;
+        subtotalPendek += qty * harga;
+      }
+      
+      // Ukuran standar panjang
+      ['XS','S','M','L','XL'].forEach(u => {
+        const qty = parseInt(pesananGroup.querySelector(`input[name="pesanan[${idx}][ukuran_panjang_${u}]"]`)?.value || 0);
+        ukuranPanjang += qty;
+        subtotalPanjang += qty * hargaSatuanPanjang;
+      });
+      
+      // Custom size panjang
+      const customQtyPanjang = pesananGroup.querySelectorAll(`input[name="pesanan[${idx}][custom_size_qty_panjang][]"]`);
+      const customHargaPanjang = pesananGroup.querySelectorAll(`input[name="pesanan[${idx}][custom_size_harga_panjang][]"]`);
+      for (let i = 0; i < customQtyPanjang.length; i++) {
+        const qty = parseInt(customQtyPanjang[i]?.value || 0);
+        const harga = parseFloat(customHargaPanjang[i]?.value || 0);
+        ukuranPanjang += qty;
+        subtotalPanjang += qty * harga;
+      }
+      
+      // Ukuran lainnya
+      const hargaLain = pesananGroup.querySelectorAll(`input[name="pesanan[${idx}][ukuran_lain_harga][]"]`);
+      const qtyLain = pesananGroup.querySelectorAll(`input[name="pesanan[${idx}][ukuran_lain_jumlah][]"]`);
+      for (let i = 0; i < hargaLain.length; i++) {
+        const qty = parseInt(qtyLain[i]?.value || 0);
+        const harga = parseFloat(hargaLain[i]?.value || 0);
+        ukuranLainnya += qty;
+        subtotalLainnya += qty * harga;
+      }
+      
+      html += `<b>Jumlah Ukuran:</b> 
+        Pendek: ${ukuranPendek} (${formatRupiah(subtotalPendek)}), 
+        Panjang: ${ukuranPanjang} (${formatRupiah(subtotalPanjang)}), 
+        Lainnya: ${ukuranLainnya} (${formatRupiah(subtotalLainnya)})<br>`;
+      
+      const subtotalPesanan = subtotalPendek + subtotalPanjang + subtotalLainnya;
+      html += `<b>Subtotal:</b> ${formatRupiah(subtotalPesanan)}<br>`;
+    }
+    else if (jenisProduk === 'Advertising') {
+      const jenis = pesananGroup.querySelector(`select[name="pesanan[${idx}][jenis]"]`)?.value || '-';
+      const model = pesananGroup.querySelector(`select[name="pesanan[${idx}][model]"]`)?.value || '-';
+      const tipe = pesananGroup.querySelector(`select[name="pesanan[${idx}][tipe_desain]"]`)?.value || '-';
+      
+      html += `<b>Detail:</b> ${jenis} / ${model} / ${tipe}<br>`;
+      
+      // Items
+      const dimensiList = pesananGroup.querySelectorAll(`input[name="pesanan[${idx}][advertising_dimensi][]"]`);
+      const hargaList = pesananGroup.querySelectorAll(`input[name="pesanan[${idx}][advertising_harga][]"]`);
+      const jumlahList = pesananGroup.querySelectorAll(`input[name="pesanan[${idx}][advertising_jumlah][]"]`);
+      
+      if (dimensiList.length > 0) {
+        let subtotalPesanan = 0;
+        html += `<b>Items:</b><ul style="margin:5px 0 0 20px;">`;
+        for (let i = 0; i < dimensiList.length; i++) {
+          const dimensi = dimensiList[i]?.value || '0';
+          const dimensiValue = dimensi.includes('x') ? 
+            parseFloat(dimensi.split('x')[0]) * parseFloat(dimensi.split('x')[1]) : 
+            parseFloat(dimensi);
+          const harga = parseFloat(hargaList[i]?.value || 0);
+          const jumlah = parseInt(jumlahList[i]?.value || 0);
+          const itemTotal = dimensiValue * harga * jumlah;
+          subtotalPesanan += itemTotal;
+          
+          html += `<li>${dimensi} x ${formatRupiah(harga)} x ${jumlah} = ${formatRupiah(itemTotal)}</li>`;
+        }
+        html += `</ul>`;
+        html += `<b>Subtotal:</b> ${formatRupiah(subtotalPesanan)}<br>`;
+      }
+    }
+    else if (jenisProduk === 'Jasa') {
+      const jenis = pesananGroup.querySelector(`select[name="pesanan[${idx}][jenis]"]`)?.value || '-';
+      const model = pesananGroup.querySelector(`select[name="pesanan[${idx}][model]"]`)?.value || '-';
+      const tipe = pesananGroup.querySelector(`select[name="pesanan[${idx}][tipe_desain]"]`)?.value || '-';
+      
+      html += `<b>Detail:</b> ${jenis} / ${model} / ${tipe}<br>`;
+      
+      // Items
+      const hargaList = pesananGroup.querySelectorAll(`input[name="pesanan[${idx}][jasa_harga][]"]`);
+      const jumlahList = pesananGroup.querySelectorAll(`input[name="pesanan[${idx}][jasa_jumlah][]"]`);
+      
+      if (hargaList.length > 0) {
+        let subtotalPesanan = 0;
+        html += `<b>Items:</b><ul style="margin:5px 0 0 20px;">`;
+        for (let i = 0; i < hargaList.length; i++) {
+          const harga = parseFloat(hargaList[i]?.value || 0);
+          const jumlah = parseInt(jumlahList[i]?.value || 0);
+          const itemTotal = harga * jumlah;
+          subtotalPesanan += itemTotal;
+          
+          html += `<li>${formatRupiah(harga)} x ${jumlah} = ${formatRupiah(itemTotal)}</li>`;
+        }
+        html += `</ul>`;
+        html += `<b>Subtotal:</b> ${formatRupiah(subtotalPesanan)}<br>`;
+      }
+    }
+  });
+  
+  // DP, Tanggal, Deadline
+  html += `<hr style="margin:10px 0;border-color:#eee;">`;
+  html += `<b>DP:</b> ${formatRupiah(document.getElementById('dpInput')?.value)}<br>`;
+  html += `<b>Tanggal Pesan:</b> ${document.querySelector('[name="tanggal_pesan"]')?.value || '-'}<br>`;
+  html += `<b>Deadline:</b> ${document.querySelector('[name="deadline"]')?.value || '-'}<br>`;
+  
+  document.getElementById('ringkasanOrder').innerHTML = html;
+  hitungTotalTagihan();
+  hitungTotalBiayaProduksi();
+}
+
+function hitungTotalBiayaProduksi() {
+  let total = 0;
+  
+  // Percetakan
+  document.querySelectorAll('#percetakanContainer .detail-row').forEach(item => {
+    const harga = parseFloat(item.querySelector('input[name="percetakan_harga[]"]')?.value) || 0;
+    const jumlah = parseFloat(item.querySelector('input[name="percetakan_jumlah[]"]')?.value) || 0;
+    total += harga * jumlah;
+  });
+  
+  // Jasa
+  document.querySelectorAll('#jasaContainer .detail-row').forEach(item => {
+    const harga = parseFloat(item.querySelector('input[name="jasa_harga[]"]')?.value) || 0;
+    const jumlah = parseFloat(item.querySelector('input[name="jasa_jumlah[]"]')?.value) || 0;
+    total += harga * jumlah;
+  });
+  
+  document.getElementById('totalBiayaProduksi').textContent = formatRupiah(total);
+}
+
+// Update ringkasan setiap input berubah
+document.addEventListener('input', renderRingkasanOrder);
+document.addEventListener('change', renderRingkasanOrder);
+document.addEventListener('DOMContentLoaded', renderRingkasanOrder);
+
+</script>
+{% endblock %}

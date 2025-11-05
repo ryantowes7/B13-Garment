@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}B13 Garment & Adv{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+</head>
+<body>
+    <div class="container">
+        <nav class="sidebar">
+        <h2>B13 Garment & Adv</h2>
+        <ul>
+            <li{% if current_page == 'dashboard' %} class="active"{% endif %}>
+            <a href="{{ url_for('dashboard') }}">
+                <i class="fas fa-home"></i> <span>Dashboard</span>
+            </a>
+            </li>
+            <li{% if current_page == 'orderan' %} class="active"{% endif %}>
+            <a href="{{ url_for('orderan') }}">
+                <i class="fas fa-plus"></i> <span>Input Orderan</span>
+            </a>
+            </li>
+            <li{% if current_page == 'katalog_bahan' %} class="active"{% endif %}>
+            <a href="{{ url_for('katalog_bahan') }}">
+                <i class="fas fa-book"></i> <span>Katalog</span>
+            </a>
+            </li>
+            <li{% if current_page == 'history' %} class="active"{% endif %}>
+            <a href="{{ url_for('history') }}">
+                <i class="fas fa-history"></i> <span>History Orderan</span>
+            </a>
+            </li>
+            <li{% if current_page in ['neraca'] %} class="active"{% endif %}>
+            <a href="#"><i class="fas fa-file-alt"></i> <span>Laporan</span></a>
+            <ul style="margin:0 0 0 24px;">
+                <li{% if current_page == 'neraca' %} class="active"{% endif %}>
+                <a href="{{ url_for('neraca') }}">
+                    <i class="fas fa-balance-scale"></i> <span>Neraca Keuangan</span>
+                </a>
+                </li>
+            </ul>
+            </li>
+        </ul>
+        </nav>
+        <main class="content">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+            {% for category, message in messages %}
+                <div class="alert alert-{{ category }}">{{ message }}</div>
+            {% endfor %}
+            {% endif %}
+        {% endwith %}
+        {% block content %}{% endblock %}
+        </main>
+    </div>
+    
+    <script>
+    // Highlight active menu item
+    document.addEventListener('DOMContentLoaded', function() {
+        const currentPath = window.location.pathname;
+        document.querySelectorAll('.sidebar a').forEach(link => {
+            if (link.getAttribute('href') === currentPath) {
+                link.parentElement.classList.add('active');
+            }
+        });
+    });
+
+    // Auto-hide flash messages after 3 seconds
+    document.addEventListener('DOMContentLoaded', function() {
+        var alerts = document.querySelectorAll('.alert');
+        alerts.forEach(function(alert) {
+        setTimeout(function() {
+            alert.style.transition = 'opacity 0.5s';
+            alert.style.opacity = '0';
+            setTimeout(function() {
+                alert.remove();
+            }, 500);
+          }, 3000); // 3 detik
+        });
+    });
+    </script>
+</body>
+</html>

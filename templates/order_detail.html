@@ -1,0 +1,438 @@
+{% extends "base.html" %}
+{% block title %}Detail Orderan{% endblock %}
+{% block content %}
+<pre style="display:none;">{{ order.items_data|tojson|safe }}</pre>
+<div class="dashboard">
+  <div class="dashboard-header" style="margin-bottom:18px;">
+    <h1><i class="fas fa-file-invoice"></i> Detail Orderan</h1>
+  </div>
+  <div class="order-detail-main">
+    <div class="order-detail-card">
+      <div class="order-info-cols">
+        <div class="order-info-list">
+          <div class="info-row"><span class="info-label"><i class="fas fa-hashtag"></i> No. Order</span> <span class="info-value">{{ order.no_orderan }}</span></div>
+          <div class="info-row"><span class="info-label"><i class="fas fa-user"></i> Nama</span> <span class="info-value">{{ order.nama }}</span></div>
+          <div class="info-row"><span class="info-label"><i class="fas fa-tshirt"></i> Produk</span>
+            <span class="info-value">
+              {% if order.items_data and order.items_data|length > 0 %}
+                {{ order.items_data[0].jenis_produk or order.jenis_produk or 'Tidak ada data' }}
+                {% if order.items_data[0].jenis or order.items_data[0].model or order.items_data[0].tipe_desain %}
+                  <small><br>
+                    {{ order.items_data[0].jenis or '' }}
+                    {% if order.items_data[0].model %} / {{ order.items_data[0].model }}{% endif %}
+                    {% if order.items_data[0].tipe_desain %} / {{ order.items_data[0].tipe_desain }}{% endif %}
+                  </small>
+                {% endif %}
+              {% else %}
+                {{ order.jenis_produk or 'Tidak ada data' }}
+              {% endif %}
+            </span>
+          </div>
+          <div class="info-row"><span class="info-label"><i class="fas fa-calendar"></i> Tanggal</span> <span class="info-value">{{ order.tanggal_pesan }}</span></div>
+          <div class="info-row"><span class="info-label"><i class="fas fa-hourglass-half"></i> Deadline</span> <span class="info-value">{{ order.deadline }}</span></div>
+          <div class="info-row"><span class="info-label"><i class="fas fa-map-marker-alt"></i> Alamat</span> <span class="info-value">{{ order.alamat }}</span></div>
+          <div class="info-row"><span class="info-label"><i class="fas fa-phone"></i> No HP</span> <span class="info-value">{{ order.nohp }}</span></div>
+          {% if order.gambar_mockup %}
+            <div class="info-row"><span class="info-label"><i class="fas fa-image"></i> Mockup</span>
+              <span class="info-value">
+                <img src="{{ url_for('static', filename='uploads/' + order.gambar_mockup) }}"
+                  alt="Mockup" style="max-width:120px; border-radius:7px; box-shadow:0 1px 8px rgba(30,70,130,0.16);margin-top:3px;">
+              </span>
+            </div>
+          {% endif %}
+        </div>
+        <div class="order-info-list">
+          <div class="info-row"><span class="info-label"><i class="fas fa-receipt"></i> Tagihan</span>
+            <span class="info-value" style="font-weight:700;color:#3498db;">Rp {{ "{:,.0f}".format(order.total_tagihan or 0) }}</span>
+          </div>
+          <div class="info-row"><span class="info-label"><i class="fas fa-money-check"></i> DP</span>
+            <span class="info-value">Rp {{ "{:,.0f}".format(order.dp or 0) }}</span>
+          </div>
+          <div class="info-row"><span class="info-label"><i class="fas fa-coins"></i> Sisa</span>
+            <span class="info-value {% if order.sisa == 0 %}paid{% else %}unpaid{% endif %}">Rp {{ "{:,.0f}".format(order.sisa or 0) }}</span>
+          </div>
+          <div class="info-row">
+            {% if order.sisa > 0 %}
+              <form method="POST" action="{{ url_for('pelunasan_order', order_id=order.id) }}" style="display:flex;align-items:center;gap:8px;">
+                <label for="jumlah_pelunasan" class="info-label" style="margin:0;"><i class="fas fa-credit-card"></i> Pelunasan</label>
+                <input type="number" name="jumlah_pelunasan" id="jumlah_pelunasan" min="1" max="{{ order.sisa }}" required style="width:100px;">
+                <button type="submit" class="btn btn-success btn-sm">Bayar</button>
+              </form>
+            {% else %}
+              <span class="badge badge-success">Lunas</span>
+            {% endif %}
+          </div>
+          <div class="info-row">
+            <a href="{{ url_for('edit_order', order_id=order.id) }}" class="btn btn-warning btn-sm"><i class="fas fa-edit"></i> Edit</a>
+            <button class="btn btn-danger btn-sm" onclick="hapusOrder({{ order.id }})"><i class="fas fa-trash"></i> Hapus</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="order-section-card">
+      <h3>Detail Pesanan</h3>
+      {% if order.items_data and order.items_data|length > 0 %}
+        {% for item in order.items_data %}
+          <div class="info-row">
+            <span class="info-label">Jenis Produk</span>
+            <span class="info-value">{{ item.jenis_produk or 'Garment' }}</span>
+          </div>
+          
+          {% if item.jenis or item.model or item.tipe_desain %}
+          <div class="info-row">
+            <span class="info-label">Detail</span>
+            <span class="info-value">
+              {{ item.jenis or '' }}
+              {% if item.model %} / {{ item.model }}{% endif %}
+              {% if item.tipe_desain %} / {{ item.tipe_desain }}{% endif %}
+            </span>
+          </div>
+          {% endif %}
+
+          {% if item.jenis_produk == 'Garment' %}
+            {% if item.toko or item.jenis_kain or item.warna %}
+            <div class="info-row">
+              <span class="info-label">Bahan Utama</span>
+              <span class="badge badge-bahan">
+                {{ item.toko or '' }}
+                {% if item.jenis_kain %} / {{ item.jenis_kain }}{% endif %}
+                {% if item.warna %} / {{ item.warna }}{% endif %}
+              </span>
+            </div>
+            {% endif %}
+
+            {% if item.bahan_tambahan and item.bahan_tambahan|length > 0 %}
+            <div class="info-row">
+              <span class="info-label">Bahan Tambahan</span>
+              <span>
+                {% for b in item.bahan_tambahan %}
+                  <span class="badge badge-bahan">
+                    {{ b.toko or '' }} / {{ b.jenis or '' }} / {{ b.warna or '' }}
+                  </span>
+                {% endfor %}
+              </span>
+            </div>
+            {% endif %}
+
+            {% if item.ukuran %}
+              <div class="ukuran-section">
+                <h4>Detail Ukuran</h4>
+                <div class="info-row">
+                <span class="info-label">Harga Satuan</span>
+                <span>
+                  {% if item.harga_satuan_pendek %}
+                    <span class="badge badge-blue">Pendek: Rp {{ "{:,.0f}".format(item.harga_satuan_pendek|float) }}</span>
+                  {% endif %}
+                  {% if item.harga_satuan_panjang %}
+                    <span class="badge badge-orange">Panjang: Rp {{ "{:,.0f}".format(item.harga_satuan_panjang|float) }}</span>
+                  {% endif %}
+                </span>
+              </div>
+                <!-- Ukuran Pendek -->
+                <table class="ukuran-table">
+                  <tr><th colspan="4">Lengan Pendek</th></tr>
+                  <tr>
+                    <th>Ukuran</th>
+                    <th>Jumlah</th>
+                    <th>Harga</th>
+                    <th>Subtotal</th>
+                  </tr>
+                  
+                  <!-- Ukuran Standar -->
+                  {% for size, qty in item.ukuran.pendek.standar.items() %}
+                    {% if qty > 0 %}
+                    <tr>
+                      <td>{{ size }}</td>
+                      <td>{{ qty }}</td>
+                      <td>Rp {{ "{:,.0f}".format(item.harga_satuan_pendek|default(0)|float) }}</td>
+                      <td>Rp {{ "{:,.0f}".format(item.harga_satuan_pendek|default(0)|float * qty) }}</td>
+                    </tr>
+                    {% endif %}
+                  {% endfor %}
+                  
+                  <!-- Ukuran Custom -->
+                  {% for custom in item.ukuran.pendek.custom %}
+                    <tr>
+                      <td>{{ custom.nama }}</td>
+                      <td>{{ custom.jumlah }}</td>
+                      <td>Rp {{ "{:,.0f}".format(custom.harga) }}</td>
+                      <td>Rp {{ "{:,.0f}".format(custom.harga * custom.jumlah) }}</td>
+                    </tr>
+                  {% endfor %}
+                </table>
+                
+                <!-- Ukuran Panjang -->
+                <table class="ukuran-table">
+                  <tr><th colspan="4">Lengan Panjang</th></tr>
+                  <tr>
+                    <th>Ukuran</th>
+                    <th>Jumlah</th>
+                    <th>Harga</th>
+                    <th>Subtotal</th>
+                  </tr>
+                  
+                  {% for size, qty in item.ukuran.panjang.standar.items() %}
+                    {% if qty > 0 %}
+                    <tr>
+                      <td>{{ size }}</td>
+                      <td>{{ qty }}</td>
+                      <td>Rp {{ "{:,.0f}".format(item.harga_satuan_panjang|default(0)|float) }}</td>
+                      <td>Rp {{ "{:,.0f}".format(item.harga_satuan_panjang|default(0)|float * qty) }}</td>
+                    </tr>
+                    {% endif %}
+                  {% endfor %}
+                  
+                  {% for custom in item.ukuran.panjang.custom %}
+                    <tr>
+                      <td>{{ custom.nama }}</td>
+                      <td>{{ custom.jumlah }}</td>
+                      <td>Rp {{ "{:,.0f}".format(custom.harga) }}</td>
+                      <td>Rp {{ "{:,.0f}".format(custom.harga * custom.jumlah) }}</td>
+                    </tr>
+                  {% endfor %}
+                </table>
+              </div>
+
+              
+            {% else %}
+              <div class="info-row">
+                <span class="info-label">Detail Ukuran</span>
+                <span class="info-value">Tidak ada data ukuran</span>
+              </div>
+            {% endif %}
+          
+          {% elif item.jenis_produk == 'Advertising' %}
+            {% if item.advertising_dimensi or item.advertising_harga or item.advertising_jumlah %}
+            <div class="info-row">
+              <span class="info-label">Detail Advertising</span>
+              <span>
+                {% if item.advertising_dimensi is string %}
+                  <div>Dimensi: {{ item.advertising_dimensi }}</div>
+                  <div>Harga: Rp {{ "{:,.0f}".format(item.advertising_harga|float) }}</div>
+                  <div>Jumlah: {{ item.advertising_jumlah }}</div>
+                {% else %}
+                  <ul>
+                    {% for i in range(item.advertising_dimensi|length) %}
+                      <li>
+                        Dimensi: {{ item.advertising_dimensi[i] }}, 
+                        Harga: Rp {{ "{:,.0f}".format(item.advertising_harga[i]|float) }}, 
+                        Jumlah: {{ item.advertising_jumlah[i] }}
+                      </li>
+                    {% endfor %}
+                  </ul>
+                {% endif %}
+              </span>
+            </div>
+            {% endif %}
+          
+          {% elif item.jenis_produk == 'Jasa' %}
+            {% if item.jasa_harga or item.jasa_jumlah %}
+            <div class="info-row">
+              <span class="info-label">Detail Jasa</span>
+              <span>
+                {% if item.jasa_harga is string %}
+                  <div>Harga: Rp {{ "{:,.0f}".format(item.jasa_harga|float) }}</div>
+                  <div>Jumlah: {{ item.jasa_jumlah }}</div>
+                {% else %}
+                  <ul>
+                    {% for i in range(item.jasa_harga|length) %}
+                      <li>
+                        Harga: Rp {{ "{:,.0f}".format(item.jasa_harga[i]|float) }}, 
+                        Jumlah: {{ item.jasa_jumlah[i] }}
+                      </li>
+                    {% endfor %}
+                  </ul>
+                {% endif %}
+              </span>
+            </div>
+            {% endif %}
+          {% endif %}
+          
+          {% if not loop.last %}<hr style="margin:15px 0;border-color:#eee;">{% endif %}
+        {% endfor %}
+      {% else %}
+        <div class="info-row">
+          <span class="info-value">Tidak ada data pesanan</span>
+        </div>
+      {% endif %}
+    </div>
+
+    <div class="order-section-card">
+      <h3>Biaya Produksi</h3>
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Kategori</th>
+            <th>Jenis</th>
+            <th>Harga</th>
+            <th>Jumlah</th>
+            <th>Total</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for biaya in biaya_produksi %}
+          <tr>
+            <td>{{ biaya.kategori }}</td>
+            <td>{{ biaya.jenis }}</td>
+            <td>Rp {{ "{:,.0f}".format(biaya.harga) }}</td>
+            <td>{{ biaya.jumlah }}</td>
+            <td>Rp {{ "{:,.0f}".format(biaya.total) }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+      <div class="summary-box">
+        <strong>Total Biaya Produksi:</strong> <span class="badge badge-blue">Rp {{ "{:,.0f}".format(order.total_biaya or 0) }}</span>
+        <strong style="margin-left:16px;">Laba Kotor:</strong>
+        <span class="badge badge-green">Rp {{ "{:,.0f}".format((order.total_tagihan or 0) - (order.total_biaya or 0)) }}</span>
+      </div>
+    </div>
+  </div>
+</div>
+<script>
+function hapusOrder(id) {
+  if(confirm('Yakin hapus order ini beserta biaya produksinya?')) {
+    fetch('/hapus_order/' + id, {method:'POST'})
+      .then(r => r.json())
+      .then(d => {
+        if(d.status==='success') window.location.href = '{{ url_for("history") }}';
+        else alert(d.message || 'Gagal hapus');
+      });
+  }
+}
+</script>
+<style>
+.dashboard {
+  padding: 18px;
+  background-color: #f8f9fa;
+  min-height: calc(100vh - 60px);
+}
+.order-detail-main {
+  max-width: 1100px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+.order-detail-card {
+  background: #fff;
+  border-radius: 11px;
+  box-shadow: 0 2px 16px rgba(60,92,150,0.08);
+  padding: 25px 30px 18px 30px;
+  margin-bottom: 0;
+}
+.order-info-cols {
+  display: flex;
+  gap: 30px;
+  flex-wrap: wrap;
+}
+.order-info-list {
+  flex: 1;
+  min-width: 270px;
+  max-width: 370px;
+}
+.info-row {
+  display: flex;
+  align-items: flex-start;
+  margin-bottom: 10px;
+  gap: 10px;
+}
+.info-label {
+  min-width: 90px;
+  font-weight: 600;
+  color: #555;
+  margin-right: 7px;
+  font-size: 1em;
+  white-space: nowrap;
+}
+.info-value {
+  flex: 1;
+  color: #2c3e50;
+  font-size: 1em;
+}
+.badge {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: 6px;
+  font-size: 0.99em;
+  margin-right: 6px;
+  font-weight: 600;
+}
+.badge-success { background: #28a745; color: #fff; }
+.badge-blue    { background: #3498db; color: #fff; }
+.badge-orange  { background: #ff8c42; color: #fff; }
+.badge-green   { background: #1abc9c; color: #fff; }
+.badge-bahan   { background: #5258e4; color: #fff; }
+.paid   { color: #2ecc71; font-weight: 500;}
+.unpaid { color: #e74c3c; font-weight: 500;}
+.order-section-card {
+  background: #f7f9fa;
+  border-radius: 9px;
+  box-shadow: 0 2px 8px rgba(60,92,150,0.06);
+  padding: 18px 20px 18px 20px;
+  margin-bottom: 0;
+}
+.order-section-card h3 {
+  margin-top: 0;
+  font-size: 1.18rem;
+  color: #2c3e50;
+  margin-bottom: 18px;
+}
+.data-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 10px;
+  font-size: 15px;
+}
+.data-table th, .data-table td {
+  border: 1px solid #e2e2e2;
+  padding: 7px 11px;
+  text-align: left;
+}
+.data-table th {
+  background: #f3f3f3;
+  font-weight: bold;
+}
+.summary-box {
+  margin-top: 12px;
+}
+.ukuran-table {
+  border-collapse: collapse;
+  margin-top: 6px;
+  margin-bottom: 10px;
+  font-size: 14px;
+  background: #fcfdff;
+}
+.ukuran-table th, .ukuran-table td {
+  border: 1px solid #e2e2e2;
+  padding: 2px 10px;
+}
+.ukuran-table th {
+  background: #f3f3f3;
+  font-weight: bold;
+}
+.btn {
+  display: inline-block;
+  padding: 6px 13px;
+  border-radius: 5px;
+  border: none;
+  font-size: 1em;
+  text-decoration: none;
+  margin-right: 5px;
+  cursor: pointer;
+  font-weight: bold;
+  transition: all .2s;
+}
+.btn-sm { padding: 5px 12px; font-size: .95em;}
+.btn-warning { background: #ffc107; color: #222; }
+.btn-danger  { background: #dc3545; color: #fff; }
+.btn-success { background: #28a745; color: #fff; }
+.btn:hover { opacity: 0.92; }
+@media (max-width: 900px) {
+  .order-detail-main, .order-info-cols { flex-direction: column; gap: 12px; }
+  .order-detail-card { padding: 20px 8px 14px 8px; }
+  .order-section-card { padding: 12px 7px; }
+}
+</style>
+{% endblock %}

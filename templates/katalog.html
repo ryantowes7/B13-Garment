@@ -1,0 +1,1006 @@
+{% extends "base.html" %}
+{% block content %}
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+<div class="katalog-container">
+    <div class="katalog-tabs">
+        <button class="tab-btn active" data-tab="produk">Produk</button>
+        <button class="tab-btn" data-tab="kain">Kain</button>
+        <button class="tab-btn" data-tab="percetakan">Percetakan</button>
+        <button class="tab-btn" data-tab="jasa">Jasa</button>
+    </div>
+
+    <!-- Tab Produk -->
+    <div id="produk-tab" class="tab-content active">
+        <h2><i class="fas fa-box"></i> Katalog Produk</h2>
+        <button class="btn-tambah" onclick="openForm('produk')"><i class="fas fa-plus"></i> Tambah Produk</button>
+        <form method="get" action="{{ url_for('katalog_bahan') }}" class="search-form">
+            <input type="hidden" name="page_produk" value="1">
+            <input type="hidden" name="page_kain" value="{{ page_kain }}">
+            <input type="hidden" name="page_percetakan" value="{{ page_percetakan }}">
+            <input type="hidden" name="page_jasa" value="{{ page_jasa }}">
+            <input type="text" name="search_produk" placeholder="Cari produk..." value="{{ search_produk }}" class="search-input">
+            <button type="submit" class="btn-search"><i class="fas fa-search"></i> Cari</button>
+        </form>
+        <div class="table-wrapper">
+            <table class="katalog-table">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Produk</th>
+                        <th>Jenis</th>
+                        <th>Model</th>
+                        <th>Tipe/Desain</th>
+                        <th>Aksi</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for pr in daftar_produk %}
+                    <tr>
+                        <td>{{ pr.id }}</td>
+                        <td>{{ pr.produk }}</td>
+                        <td>{{ pr.jenis }}</td>
+                        <td>{{ pr.model }}</td>
+                        <td>{{ pr.tipe_desain or '-' }}</td>
+                        <td class="actions">
+                            <button class="btn-edit" 
+                                    data-type="produk" 
+                                    data-id="{{ pr.id }}"
+                                    data-produk="{{ pr.produk }}"
+                                    data-jenis="{{ pr.jenis }}"
+                                    data-model="{{ pr.model }}"
+                                    data-tipe-desain="{{ pr.tipe_desain or '' }}">
+                                <i class="fas fa-edit"></i>
+                            </button>
+                            <button class="btn-duplicate" onclick="duplicateData('produk', '{{ pr.id }}')"><i class="fas fa-copy"></i></button>
+                            <button class="btn-hapus" onclick="hapusData('produk', '{{ pr.id }}')"><i class="fas fa-trash"></i></button>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            <div class="pagination">
+                {% if page_produk > 1 %}
+                    <a href="{{ url_for('katalog_bahan', page_produk=page_produk-1, page_kain=page_kain, page_percetakan=page_percetakan, page_jasa=page_jasa) }}">« Prev</a>
+                {% endif %}
+                <span>Halaman {{ page_produk }} dari {{ total_pages_produk }}</span>
+                {% if page_produk < total_pages_produk %}
+                    <a href="{{ url_for('katalog_bahan', page_produk=page_produk+1, page_kain=page_kain, page_percetakan=page_percetakan, page_jasa=page_jasa) }}">Next »</a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Tab Kain -->
+    <div id="kain-tab" class="tab-content">
+        <h2><i class="fas fa-tshirt"></i> Katalog Kain</h2>
+        <button class="btn-tambah" onclick="openForm('kain')"><i class="fas fa-plus"></i> Tambah Kain</button>
+        <form method="get" action="{{ url_for('katalog_bahan') }}" class="search-form">
+            <input type="hidden" name="page_kain" value="1">
+            <input type="hidden" name="page_produk" value="{{ page_produk }}">
+            <input type="hidden" name="page_percetakan" value="{{ page_percetakan }}">
+            <input type="hidden" name="page_jasa" value="{{ page_jasa }}">
+            <input type="text" name="search_kain" placeholder="Cari kain..." value="{{ search_kain }}" class="search-input">
+            <button type="submit" class="btn-search"><i class="fas fa-search"></i> Cari</button>
+        </form>
+        <div class="table-wrapper">
+            <table class="katalog-table">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Toko</th>
+                        <th>Jenis Kain</th>
+                        <th>Warna</th>
+                        <th>Harga (Rp/kg)</th>
+                        <th>Aksi</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for bahan in daftar_bahan %}
+                    <tr>
+                        <td>{{ bahan.id }}</td>
+                        <td>{{ bahan.nama_toko }}</td>
+                        <td>{{ bahan.jenis }}</td>
+                        <td>{{ bahan.warna }}</td>
+                        <td>{{ "{:,.0f}".format(bahan.harga).replace(",", ".") }}</td>
+                        <td class="actions">
+                            <button class="btn-edit" 
+                                    data-type="kain" 
+                                    data-id="{{ bahan.id }}"
+                                    data-nama-toko="{{ bahan.nama_toko }}"
+                                    data-jenis="{{ bahan.jenis }}"
+                                    data-warna="{{ bahan.warna }}"
+                                    data-harga="{{ bahan.harga }}">
+                                <i class="fas fa-edit"></i>
+                            </button>
+                            <button class="btn-duplicate" onclick="duplicateData('bahan', '{{ bahan.id }}')"><i class="fas fa-copy"></i></button>
+                            <button class="btn-hapus" onclick="hapusData('bahan', '{{ bahan.id }}')"><i class="fas fa-trash"></i></button>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            <div class="pagination">
+                {% if page_kain > 1 %}
+                    <a href="{{ url_for('katalog_bahan', page_produk=page_produk, page_kain=page_kain-1, page_percetakan=page_percetakan, page_jasa=page_jasa) }}">« Prev</a>
+                {% endif %}
+                <span>Halaman {{ page_kain }} dari {{ total_pages_bahan }}</span>
+                {% if page_kain < total_pages_bahan %}
+                    <a href="{{ url_for('katalog_bahan', page_produk=page_produk, page_kain=page_kain+1, page_percetakan=page_percetakan, page_jasa=page_jasa) }}">Next »</a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Tab Percetakan -->
+    <div id="percetakan-tab" class="tab-content">
+        <h2><i class="fas fa-print"></i> Katalog Percetakan</h2>
+        <button class="btn-tambah" onclick="openForm('percetakan')"><i class="fas fa-plus"></i> Tambah Percetakan</button>
+        <form method="get" action="{{ url_for('katalog_bahan') }}" class="search-form">
+            <input type="hidden" name="page_percetakan" value="1">
+            <input type="hidden" name="page_produk" value="{{ page_produk }}">
+            <input type="hidden" name="page_kain" value="{{ page_kain }}">
+            <input type="hidden" name="page_jasa" value="{{ page_jasa }}">
+            <input type="text" name="search_percetakan" placeholder="Cari percetakan..." value="{{ search_percetakan }}" class="search-input">
+            <button type="submit" class="btn-search"><i class="fas fa-search"></i> Cari</button>
+        </form>
+        <div class="table-wrapper">
+            <table class="katalog-table">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Jenis</th>
+                        <th>Model</th>
+                        <th>Tipe/Ukuran</th>
+                        <th>Harga (Rp)</th>
+                        <th>Aksi</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for pc in daftar_percetakan %}
+                    <tr>
+                        <td>{{ pc.id }}</td>
+                        <td>{{ pc.jenis }}</td>
+                        <td>{{ pc.model }}</td>
+                        <td>{{ pc.tipe_ukuran }}</td>
+                        <td>{{ "{:,.0f}".format(pc.harga).replace(",", ".") }}</td>
+                        <td class="actions">
+                            <button class="btn-edit" 
+                                    data-type="percetakan" 
+                                    data-id="{{ pc.id }}"
+                                    data-jenis="{{ pc.jenis }}"
+                                    data-model="{{ pc.model }}"
+                                    data-tipe-ukuran="{{ pc.tipe_ukuran }}"
+                                    data-harga="{{ pc.harga }}">
+                                <i class="fas fa-edit"></i>
+                            </button>
+                            <button class="btn-duplicate" onclick="duplicateData('percetakan', '{{ pc.id }}')"><i class="fas fa-copy"></i></button>
+                            <button class="btn-hapus" onclick="hapusData('percetakan', '{{ pc.id }}')"><i class="fas fa-trash"></i></button>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            <div class="pagination">
+                {% if page_percetakan > 1 %}
+                    <a href="{{ url_for('katalog_bahan', page_produk=page_produk, page_kain=page_kain, page_percetakan=page_percetakan-1, page_jasa=page_jasa) }}">« Prev</a>
+                {% endif %}
+                <span>Halaman {{ page_percetakan }} dari {{ total_pages_percetakan }}</span>
+                {% if page_percetakan < total_pages_percetakan %}
+                    <a href="{{ url_for('katalog_bahan', page_produk=page_produk, page_kain=page_kain, page_percetakan=page_percetakan+1, page_jasa=page_jasa) }}">Next »</a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Tab Jasa -->
+    <div id="jasa-tab" class="tab-content">
+        <h2><i class="fas fa-tools"></i> Katalog Jasa</h2>
+        <button class="btn-tambah" onclick="openForm('jasa')"><i class="fas fa-plus"></i> Tambah Jasa</button>
+        <form method="get" action="{{ url_for('katalog_bahan') }}" class="search-form">
+            <input type="hidden" name="page_jasa" value="1">
+            <input type="hidden" name="page_produk" value="{{ page_produk }}">
+            <input type="hidden" name="page_kain" value="{{ page_kain }}">
+            <input type="hidden" name="page_percetakan" value="{{ page_percetakan }}">
+            <input type="text" name="search_jasa" placeholder="Cari jasa..." value="{{ search_jasa }}" class="search-input">
+            <button type="submit" class="btn-search"><i class="fas fa-search"></i> Cari</button>
+        </form>
+        <div class="table-wrapper">
+            <table class="katalog-table">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Jasa</th>
+                        <th>Jenis</th>
+                        <th>Tipe</th>
+                        <th>Harga (Rp)</th>
+                        <th>Aksi</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for js in daftar_jasa %}
+                    <tr>
+                        <td>{{ js.id }}</td>
+                        <td>{{ js.jasa }}</td>
+                        <td>{{ js.jenis }}</td>
+                        <td>{{ js.tipe }}</td>
+                        <td>{{ "{:,.0f}".format(js.harga).replace(",", ".") }}</td>
+                        <td class="actions">
+                            <button class="btn-edit" 
+                                    data-type="jasa" 
+                                    data-id="{{ js.id }}"
+                                    data-jasa="{{ js.jasa }}"
+                                    data-jenis="{{ js.jenis }}"
+                                    data-tipe="{{ js.tipe }}"
+                                    data-harga="{{ js.harga }}">
+                                <i class="fas fa-edit"></i>
+                            </button>
+                            <button class="btn-duplicate" onclick="duplicateData('jasa', '{{ js.id }}')"><i class="fas fa-copy"></i></button>
+                            <button class="btn-hapus" onclick="hapusData('jasa', '{{ js.id }}')"><i class="fas fa-trash"></i></button>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            <div class="pagination">
+                {% if page_jasa > 1 %}
+                    <a href="{{ url_for('katalog_bahan', page_produk=page_produk, page_kain=page_kain, page_percetakan=page_percetakan, page_jasa=page_jasa-1) }}">« Prev</a>
+                {% endif %}
+                <span>Halaman {{ page_jasa }} dari {{ total_pages_jasa }}</span>
+                {% if page_jasa < total_pages_jasa %}
+                    <a href="{{ url_for('katalog_bahan', page_produk=page_produk, page_kain=page_kain, page_percetakan=page_percetakan, page_jasa=page_jasa+1) }}">Next »</a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Form -->
+    <div id="form-modal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeForm()">&times;</span>
+            <h3 id="form-title"></h3>
+            <form method="POST" id="form-katalog">
+                <input type="hidden" name="id" id="form-id">
+                <input type="hidden" name="jenis_data" id="jenis-data">
+
+                <!-- Form Produk -->
+                <div id="form-produk-content" style="display:none;">
+                    <div class="input-group">
+                        <label>Produk:</label>
+                        <select name="produk" id="produk-select-produk">
+                            <option value="">Pilih Produk</option>
+                            {% for p in daftar_produk_list %}
+                                <option value="{{ p }}">{{ p }}</option>
+                            {% endfor %}
+                        </select>
+                        <div class="manual-input-group">
+                            <span>atau</span>
+                            <input type="text" id="produk-manual-produk" placeholder="Ketik manual..." class="manual-input">
+                            <button type="button" onclick="tambahManual('produk','produk')" class="btn-tambah-manual">✓</button>
+                        </div>
+                    </div>
+                    <div class="input-group">
+                        <label>Jenis:</label>
+                        <select name="jenis" id="jenis-select-produk">
+                            <option value="">Pilih Jenis</option>
+                        </select>
+                        <div class="manual-input-group">
+                            <span>atau</span>
+                            <input type="text" id="jenis-manual-produk" placeholder="Ketik manual..." class="manual-input">
+                            <button type="button" onclick="tambahManual('produk','jenis')" class="btn-tambah-manual">✓</button>
+                        </div>
+                    </div>
+                    <div class="input-group">
+                        <label>Model:</label>
+                        <select name="model" id="model-select-produk">
+                            <option value="">Pilih Model</option>
+                        </select>
+                        <div class="manual-input-group">
+                            <span>atau</span>
+                            <input type="text" id="model-manual-produk" placeholder="Ketik manual..." class="manual-input">
+                            <button type="button" onclick="tambahManual('produk','model')" class="btn-tambah-manual">✓</button>
+                        </div>
+                    </div>
+                    <div class="input-group">
+                        <label>Tipe/Desain:</label>
+                        <input type="text" name="tipe_desain" id="tipe-desain" placeholder="Boleh kosong">
+                    </div>
+                </div>
+
+                <!-- Form Kain -->
+                <div id="form-kain-content" style="display:none;">
+                    <div class="input-group">
+                        <label>Nama Toko:</label>
+                        <select name="nama_toko" id="toko-select-kain">
+                            <option value="">Pilih Toko</option>
+                            {% for toko in daftar_toko %}
+                                <option value="{{ toko }}">{{ toko }}</option>
+                            {% endfor %}
+                        </select>
+                        <div class="manual-input-group">
+                            <span>atau</span>
+                            <input type="text" id="toko-manual-kain" placeholder="Ketik manual..." class="manual-input">
+                            <button type="button" onclick="tambahManual('kain','toko')" class="btn-tambah-manual">✓</button>
+                        </div>
+                    </div>
+                    <div class="input-group">
+                        <label>Jenis Kain:</label>
+                        <select name="jenis" id="jenis-select-kain">
+                            <option value="">Pilih dahulu toko</option>
+                        </select>
+                        <div class="manual-input-group">
+                            <span>atau</span>
+                            <input type="text" id="jenis-manual-kain" placeholder="Ketik manual..." class="manual-input">
+                            <button type="button" onclick="tambahManual('kain','jenis')" class="btn-tambah-manual">✓</button>
+                        </div>
+                    </div>
+                    <div class="input-group">
+                        <label>Warna:</label>
+                        <select name="warna" id="warna-select-kain">
+                            <option value="">Pilih dahulu Jenis Kain</option>
+                        </select>
+                        <div class="manual-input-group">
+                            <span>atau</span>
+                            <input type="text" id="warna-manual-kain" placeholder="Ketik manual..." class="manual-input">
+                            <button type="button" onclick="tambahManual('kain','warna')" class="btn-tambah-manual">✓</button>
+                        </div>
+                    </div>
+                    <div class="input-group">
+                        <label>Harga per kg (Rp):</label>
+                        <input type="number" name="harga" min="0" step="100">
+                    </div>
+                </div>
+
+                <!-- Form Percetakan -->
+                <div id="form-percetakan-content" style="display:none;">
+                    <div class="input-group">
+                        <label>Jenis:</label>
+                        <select name="jenis" id="jenis-select-percetakan">
+                            <option value="">Pilih Jenis</option>
+                            {% for j in daftar_jenis_percetakan %}
+                                <option value="{{ j }}">{{ j }}</option>
+                            {% endfor %}
+                        </select>
+                        <div class="manual-input-group">
+                            <span>atau</span>
+                            <input type="text" id="jenis-manual-percetakan" placeholder="Ketik manual..." class="manual-input">
+                            <button type="button" onclick="tambahManual('percetakan','jenis')" class="btn-tambah-manual">✓</button>
+                        </div>
+                    </div>
+                    <div class="input-group">
+                        <label>Model:</label>
+                        <select name="model" id="model-select-percetakan">
+                            <option value="">Pilih Model</option>
+                        </select>
+                        <div class="manual-input-group">
+                            <span>atau</span>
+                            <input type="text" id="model-manual-percetakan" placeholder="Ketik manual..." class="manual-input">
+                            <button type="button" onclick="tambahManual('percetakan','model')" class="btn-tambah-manual">✓</button>
+                        </div>
+                    </div>
+                    <div class="input-group">
+                        <label>Tipe/Ukuran:</label>
+                        <select name="tipe_ukuran" id="tipe-select-percetakan">
+                            <option value="">Pilih Tipe/Ukuran</option>
+                        </select>
+                        <div class="manual-input-group">
+                            <span>atau</span>
+                            <input type="text" id="tipe-manual-percetakan" placeholder="Ketik manual..." class="manual-input">
+                            <button type="button" onclick="tambahManual('percetakan','tipe')" class="btn-tambah-manual">✓</button>
+                        </div>
+                    </div>
+                    <div class="input-group">
+                        <label>Harga (Rp):</label>
+                        <input type="number" name="harga" min="0" step="100">
+                    </div>
+                </div>
+
+                <!-- Form Jasa -->
+                <div id="form-jasa-content" style="display:none;">
+                    <div class="input-group">
+                        <label>Jasa:</label>
+                        <select name="jasa" id="jasa-select-jasa">
+                            <option value="">Pilih Jasa</option>
+                            {% for j in daftar_jasa_list %}
+                                <option value="{{ j }}">{{ j }}</option>
+                            {% endfor %}
+                        </select>
+                        <div class="manual-input-group">
+                            <span>atau</span>
+                            <input type="text" id="jasa-manual-jasa" placeholder="Ketik manual..." class="manual-input">
+                            <button type="button" onclick="tambahManual('jasa','jasa')" class="btn-tambah-manual">✓</button>
+                        </div>
+                    </div>
+                    <div class="input-group">
+                        <label>Jenis:</label>
+                        <select name="jenis" id="jenis-select-jasa">
+                            <option value="">Pilih Jenis</option>
+                        </select>
+                        <div class="manual-input-group">
+                            <span>atau</span>
+                            <input type="text" id="jenis-manual-jasa" placeholder="Ketik manual..." class="manual-input">
+                            <button type="button" onclick="tambahManual('jasa','jenis')" class="btn-tambah-manual">✓</button>
+                        </div>
+                    </div>
+                    <div class="input-group">
+                        <label>Tipe:</label>
+                        <select name="tipe" id="tipe-select-jasa">
+                            <option value="">Pilih Tipe</option>
+                        </select>
+                        <div class="manual-input-group">
+                            <span>atau</span>
+                            <input type="text" id="tipe-manual-jasa" placeholder="Ketik manual..." class="manual-input">
+                            <button type="button" onclick="tambahManual('jasa','tipe')" class="btn-tambah-manual">✓</button>
+                        </div>
+                    </div>
+                    <div class="input-group">
+                        <label>Harga (Rp):</label>
+                        <input type="number" name="harga" min="0" step="100">
+                    </div>
+                </div>
+
+                <div class="form-actions">
+                    <button type="button" class="btn btn-cancel" onclick="closeForm()">Batal</button>
+                    <button type="submit" class="btn btn-save">Simpan</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<style>
+.search-form {
+    margin: 10px 0;
+    display: flex;
+    gap: 8px;
+}
+
+.search-input {
+    flex: 1;
+    padding: 6px 10px;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+}
+
+.btn-search {
+    background-color: #3498db;
+    color: #fff;
+    border: none;
+    padding: 6px 12px;
+    border-radius: 4px;
+    cursor: pointer;
+}
+
+.btn-search:hover {
+    background-color: #2980b9;
+}
+</style>
+
+<script>
+// ========== Fungsi Tambah Manual ke Select ==========
+function tambahManual(tab, kategori) {
+    const inputManual = document.getElementById(`${kategori}-manual-${tab}`);
+    const select = document.getElementById(`${kategori}-select-${tab}`);
+    const nilai = inputManual.value.trim();
+    if (!nilai) { alert("Input tidak boleh kosong!"); return; }
+    if ([...select.options].some(opt => opt.value === nilai)) {
+        select.value = nilai;
+        inputManual.value = "";
+        generateIDAuto(tab);
+        return;
+    }
+    const option = document.createElement("option");
+    option.value = nilai;
+    option.textContent = nilai;
+    select.appendChild(option);
+    select.value = nilai;
+    inputManual.value = "";
+    generateIDAuto(tab);
+}
+
+
+// Nonaktifkan required pada semua input manual setiap buka modal
+function disableManualRequired() {
+    document.querySelectorAll('.manual-input').forEach(function(el) {
+        el.removeAttribute('required');
+    });
+}
+
+// Toggle required/disabled pada input/select di tab aktif saja
+function toggleRequired(selector, enable) {
+    document.querySelectorAll(selector + " select, " + selector + " input[type='number']").forEach(function(el) {
+        if (enable) {
+            el.removeAttribute("disabled");
+            el.setAttribute("required", "required");
+        } else {
+            el.setAttribute("disabled", "disabled");
+            el.removeAttribute("required");
+        }
+    });
+    disableManualRequired();
+}
+
+// ========== GENERATE ID OTOMATIS ==========
+function generateIDAuto(tab) {
+    if (tab === 'produk') {
+        const produk = document.getElementById('produk-select-produk').value || '';
+        const jenis = document.getElementById('jenis-select-produk').value || '';
+        const model = document.getElementById('model-select-produk').value || '';
+        const desain = document.getElementById('tipe-desain').value || '';
+        let kode = '';
+        if (produk) kode += produk[0].toUpperCase();
+        if (jenis) kode += jenis.split(' ').map(w=>w[0].toUpperCase()).join('');
+        if (model) kode += model[0].toUpperCase();
+        if (desain) kode += desain[0].toUpperCase();
+        kode += '1';
+        document.getElementById('form-id').value = kode;
+    } else if (tab === 'kain') {
+        const toko = document.getElementById('toko-select-kain').value || '';
+        const jenis = document.getElementById('jenis-select-kain').value || '';
+        const warna = document.getElementById('warna-select-kain').value || '';
+        let kode = '';
+        if (toko) kode += toko[0].toUpperCase();
+        if (jenis) kode += jenis[0].toUpperCase();
+        if (warna) kode += warna[0].toUpperCase();
+        kode += '1';
+        document.getElementById('form-id').value = kode;
+    } else if (tab === 'percetakan') {
+        const jenis = document.getElementById('jenis-select-percetakan').value || '';
+        const model = document.getElementById('model-select-percetakan').value || '';
+        const tipe = document.getElementById('tipe-select-percetakan').value || '';
+        let kode = '';
+        if (jenis) kode += jenis[0].toUpperCase();
+        if (model) kode += model[0].toUpperCase();
+        if (tipe) kode += tipe[0].toUpperCase();
+        kode += '1';
+        document.getElementById('form-id').value = kode;
+    } else if (tab === 'jasa') {
+        const jasa = document.getElementById('jasa-select-jasa').value || '';
+        const jenis = document.getElementById('jenis-select-jasa').value || '';
+        const tipe = document.getElementById('tipe-select-jasa').value || '';
+        let kode = '';
+        if (jasa) kode += jasa[0].toUpperCase();
+        if (jenis) kode += jenis[0].toUpperCase();
+        if (tipe) kode += tipe[0].toUpperCase();
+        kode += '1';
+        document.getElementById('form-id').value = kode;
+    }
+}
+
+// ========== MODAL FORM ==========
+function openForm(jenisData) {
+    const modal = document.getElementById('form-modal');
+    const form = document.getElementById('form-katalog');
+    document.getElementById('jenis-data').value = jenisData;
+    form.reset();
+    document.getElementById('form-id').value = '';
+    document.getElementById('form-title').textContent = 'Tambah ' + jenisData.charAt(0).toUpperCase() + jenisData.slice(1);
+
+    // Hide all form sections
+    document.getElementById('form-produk-content').style.display = 'none';
+    document.getElementById('form-kain-content').style.display = 'none';
+    document.getElementById('form-percetakan-content').style.display = 'none';
+    document.getElementById('form-jasa-content').style.display = 'none';
+
+    if (jenisData === 'produk') {
+        document.getElementById('form-produk-content').style.display = 'block';
+        form.action = '/tambah_produk';
+        toggleRequired("#form-produk-content", true);
+        toggleRequired("#form-kain-content", false);
+        toggleRequired("#form-percetakan-content", false);
+        toggleRequired("#form-jasa-content", false);
+        generateIDAuto('produk');
+    } else if (jenisData === 'kain') {
+        document.getElementById('form-kain-content').style.display = 'block';
+        form.action = '/tambah_bahan';
+        toggleRequired("#form-kain-content", true);
+        toggleRequired("#form-produk-content", false);
+        toggleRequired("#form-percetakan-content", false);
+        toggleRequired("#form-jasa-content", false);
+        generateIDAuto('kain');
+    } else if (jenisData === 'percetakan') {
+        document.getElementById('form-percetakan-content').style.display = 'block';
+        form.action = '/tambah_percetakan';
+        toggleRequired("#form-percetakan-content", true);
+        toggleRequired("#form-produk-content", false);
+        toggleRequired("#form-kain-content", false);
+        toggleRequired("#form-jasa-content", false);
+        generateIDAuto('percetakan');
+    } else if (jenisData === 'jasa') {
+        document.getElementById('form-jasa-content').style.display = 'block';
+        form.action = '/tambah_jasa';
+        toggleRequired("#form-jasa-content", true);
+        toggleRequired("#form-produk-content", false);
+        toggleRequired("#form-kain-content", false);
+        toggleRequired("#form-percetakan-content", false);
+        generateIDAuto('jasa');
+    }
+    modal.style.display = 'block';
+}
+
+// ========== EDIT DATA ==========
+function editData(jenisData, id, data) {
+    openForm(jenisData); // Sudah reset & required
+    document.getElementById('form-title').textContent = 'Edit ' + jenisData.charAt(0).toUpperCase() + jenisData.slice(1);
+    document.getElementById('form-id').value = id;
+    const form = document.getElementById('form-katalog');
+    function selectAndManual(tab, kategori, value) {
+        const select = document.getElementById(`${kategori}-select-${tab}`);
+        if (![...select.options].some(opt => opt.value == value)) {
+            const opt = document.createElement('option');
+            opt.value = value;
+            opt.textContent = value;
+            select.appendChild(opt);
+        }
+        select.value = value;
+    }
+    // ========== Prefill & panggil generateIDAuto setelah semua async fetch selesai ==========
+    if (jenisData === 'produk') {
+        form.action = `/update_produk/${id}`;
+        selectAndManual('produk', 'produk', data.produk);
+        fetch(`/api/produk/jenis_by_produk/${encodeURIComponent(data.produk)}`).then(res => res.json()).then(jenis => {
+            fillSelect('produk', 'jenis', jenis, data.jenis);
+            fetch(`/api/produk/model_by_jenis/${encodeURIComponent(data.jenis)}`).then(res => res.json()).then(models => {
+                fillSelect('produk', 'model', models, data.model);
+                document.getElementById('tipe-desain').value = data.tipe_desain || '';
+                generateIDAuto('produk'); // <--- Panggil di sini
+            });
+        });
+    } else if (jenisData === 'kain') {
+        form.action = `/update_bahan/${id}`;
+        selectAndManual('kain', 'toko', data.nama_toko);
+        fetch(`/api/kain/jenis_by_toko/${encodeURIComponent(data.nama_toko)}`).then(res => res.json()).then(jenis => {
+            fillSelect('kain', 'jenis', jenis, data.jenis);
+            fetch(`/api/kain/warna_by_toko_jenis/${encodeURIComponent(data.nama_toko)}/${encodeURIComponent(data.jenis)}`).then(res => res.json()).then(warna => {
+                fillSelect('kain', 'warna', warna, data.warna);
+                generateIDAuto('kain');
+            });
+        });
+        form.harga.value = data.harga;
+    } else if (jenisData === 'percetakan') {
+        form.action = `/update_percetakan/${id}`;
+        selectAndManual('percetakan', 'jenis', data.jenis);
+        fetch(`/api/percetakan/model_by_jenis/${encodeURIComponent(data.jenis)}`).then(res => res.json()).then(models => {
+            fillSelect('percetakan', 'model', models, data.model);
+            fetch(`/api/percetakan/tipe_by_model/${encodeURIComponent(data.model)}`).then(res => res.json()).then(tipes => {
+                fillSelect('percetakan', 'tipe', tipes, data.tipe_ukuran);
+                generateIDAuto('percetakan');
+            });
+        });
+        form.harga.value = data.harga;
+    } else if (jenisData === 'jasa') {
+        form.action = `/update_jasa/${id}`;
+        selectAndManual('jasa', 'jasa', data.jasa);
+        fetch(`/api/jasa/jenis_by_jasa/${encodeURIComponent(data.jasa)}`).then(res => res.json()).then(jenis => {
+            fillSelect('jasa', 'jenis', jenis, data.jenis);
+            fetch(`/api/jasa/tipe_by_jenis/${encodeURIComponent(data.jenis)}`).then(res => res.json()).then(tipes => {
+                fillSelect('jasa', 'tipe', tipes, data.tipe);
+                generateIDAuto('jasa');
+            });
+        });
+        form.harga.value = data.harga;
+    }
+}
+
+// ========== FUNGSI DUPLIKAT DATA ==========
+function duplicateData(kategori, id) {
+    // Tentukan endpoint berdasarkan kategori
+    let endpoint = `/api/get_${kategori}/${id}`;
+    if (kategori === 'bahan') endpoint = `/api/get_bahan/${id}`;
+    
+    // Ambil data dari server
+    fetch(endpoint)
+        .then(response => {
+            if (!response.ok) throw new Error('Data tidak ditemukan');
+            return response.json();
+        })
+        .then(data => {
+            // Buka form tambah baru
+            const formType = kategori === 'bahan' ? 'kain' : kategori;
+            openForm(formType);
+            
+            // Ubah judul form menjadi "Duplikat [kategori]"
+            document.getElementById('form-title').textContent = `Duplikat ${formType.charAt(0).toUpperCase() + formType.slice(1)}`;
+            
+            // Isi form dengan data yang diduplikasi
+            if (kategori === 'produk') {
+                document.getElementById('produk-select-produk').value = data.produk;
+                document.getElementById('jenis-select-produk').value = data.jenis;
+                document.getElementById('model-select-produk').value = data.model;
+                document.getElementById('tipe-desain').value = data.tipe_desain || '';
+            } 
+            else if (kategori === 'bahan') {
+                document.getElementById('toko-select-kain').value = data.nama_toko;
+                document.getElementById('jenis-select-kain').value = data.jenis;
+                document.getElementById('warna-select-kain').value = data.warna;
+                document.querySelector('#form-kain-content input[name="harga"]').value = data.harga;
+            } 
+            else if (kategori === 'percetakan') {
+                document.getElementById('jenis-select-percetakan').value = data.jenis;
+                document.getElementById('model-select-percetakan').value = data.model;
+                document.getElementById('tipe-select-percetakan').value = data.tipe_ukuran;
+                document.querySelector('#form-percetakan-content input[name="harga"]').value = data.harga;
+            } 
+            else if (kategori === 'jasa') {
+                document.getElementById('jasa-select-jasa').value = data.jasa;
+                document.getElementById('jenis-select-jasa').value = data.jenis;
+                document.getElementById('tipe-select-jasa').value = data.tipe;
+                document.querySelector('#form-jasa-content input[name="harga"]').value = data.harga;
+            }
+            
+            // Kosongkan ID untuk generate yang baru
+            document.getElementById('form-id').value = '';
+            generateIDAuto(formType);
+            
+            // Trigger change event untuk update dropdown yang tergantung
+            if (kategori === 'produk') {
+                document.getElementById('produk-select-produk').dispatchEvent(new Event('change'));
+                document.getElementById('jenis-select-produk').dispatchEvent(new Event('change'));
+            } else if (kategori === 'bahan') {
+                document.getElementById('toko-select-kain').dispatchEvent(new Event('change'));
+                document.getElementById('jenis-select-kain').dispatchEvent(new Event('change'));
+            } else if (kategori === 'percetakan') {
+                document.getElementById('jenis-select-percetakan').dispatchEvent(new Event('change'));
+                document.getElementById('model-select-percetakan').dispatchEvent(new Event('change'));
+            } else if (kategori === 'jasa') {
+                document.getElementById('jasa-select-jasa').dispatchEvent(new Event('change'));
+                document.getElementById('jenis-select-jasa').dispatchEvent(new Event('change'));
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            alert('Gagal mengambil data untuk diduplikasi: ' + error.message);
+        });
+}
+
+// ========== Helper ==========
+function fillSelect(tab, kategori, arr, selValue) {
+    const select = document.getElementById(`${kategori}-select-${tab}`);
+    select.innerHTML = '';
+    arr.forEach(val => {
+        const opt = document.createElement('option');
+        opt.value = val;
+        opt.textContent = val;
+        select.appendChild(opt);
+    });
+    if (selValue) select.value = selValue;
+}
+
+// ========== EVENT LISTENER DOM CONTENT LOADED ==========
+document.addEventListener('DOMContentLoaded', function() {
+    // Buka tab yang terakhir aktif
+    const activeTab = loadActiveTab();
+    openTab(activeTab);
+
+    // Tab switching
+    document.querySelector('.tab-btn').click();
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.addEventListener('click', function() { openTab(this.getAttribute('data-tab')); });
+    });
+
+    // Modal close
+    window.addEventListener('click', function(event) {
+        const modal = document.getElementById('form-modal');
+        if (event.target === modal) closeForm();
+    });
+
+
+    // ========== FIELD EVENT LISTENER GENERATE ID ==========
+    // PRODUK
+    document.getElementById('produk-select-produk').addEventListener('change', function() { generateIDAuto('produk'); });
+    document.getElementById('jenis-select-produk').addEventListener('change', function() { generateIDAuto('produk'); });
+    document.getElementById('model-select-produk').addEventListener('change', function() { generateIDAuto('produk'); });
+    document.getElementById('tipe-desain').addEventListener('input', function() { generateIDAuto('produk'); });
+
+    // KAIN
+    document.getElementById('toko-select-kain').addEventListener('change', function() { generateIDAuto('kain'); });
+    document.getElementById('jenis-select-kain').addEventListener('change', function() { generateIDAuto('kain'); });
+    document.getElementById('warna-select-kain').addEventListener('change', function() { generateIDAuto('kain'); });
+
+    // PERCETAKAN
+    document.getElementById('jenis-select-percetakan').addEventListener('change', function() { generateIDAuto('percetakan'); });
+    document.getElementById('model-select-percetakan').addEventListener('change', function() { generateIDAuto('percetakan'); });
+    document.getElementById('tipe-select-percetakan').addEventListener('change', function() { generateIDAuto('percetakan'); });
+
+    // JASA
+    document.getElementById('jasa-select-jasa').addEventListener('change', function() { generateIDAuto('jasa'); });
+    document.getElementById('jenis-select-jasa').addEventListener('change', function() { generateIDAuto('jasa'); });
+    document.getElementById('tipe-select-jasa').addEventListener('change', function() { generateIDAuto('jasa'); });
+
+    // KAIN dropdown dinamis
+    document.getElementById('toko-select-kain').addEventListener('change', function() {
+        let toko = this.value;
+        fetch(`/api/kain/jenis_by_toko/${encodeURIComponent(toko)}`).then(res => res.json()).then(data => {
+            fillSelect('kain', 'jenis', data);
+            document.getElementById('jenis-select-kain').dispatchEvent(new Event('change'));
+        });
+    });
+    document.getElementById('jenis-select-kain').addEventListener('change', function() {
+        let toko = document.getElementById('toko-select-kain').value;
+        let jenis = this.value;
+        fetch(`/api/kain/warna_by_toko_jenis/${encodeURIComponent(toko)}/${encodeURIComponent(jenis)}`).then(res => res.json()).then(data => {
+            fillSelect('kain', 'warna', data);
+        });
+    });
+
+    // PRODUK dropdown dinamis
+    document.getElementById('produk-select-produk').addEventListener('change', function() {
+        let produk = this.value;
+        fetch(`/api/produk/jenis_by_produk/${encodeURIComponent(produk)}`).then(res => res.json()).then(jenis => {
+            fillSelect('produk', 'jenis', jenis);
+            document.getElementById('jenis-select-produk').dispatchEvent(new Event('change'));
+        });
+    });
+    document.getElementById('jenis-select-produk').addEventListener('change', function() {
+        let jenis = this.value;
+        fetch(`/api/produk/model_by_jenis/${encodeURIComponent(jenis)}`).then(res => res.json()).then(models => {
+            fillSelect('produk', 'model', models);
+        });
+    });
+
+    // PERCETAKAN dropdown dinamis
+    document.getElementById('jenis-select-percetakan').addEventListener('change', function() {
+        let jenis = this.value;
+        fetch(`/api/percetakan/model_by_jenis/${encodeURIComponent(jenis)}`).then(res => res.json()).then(models => {
+            fillSelect('percetakan', 'model', models);
+            document.getElementById('model-select-percetakan').dispatchEvent(new Event('change'));
+        });
+    });
+    document.getElementById('model-select-percetakan').addEventListener('change', function() {
+        let model = this.value;
+        fetch(`/api/percetakan/tipe_by_model/${encodeURIComponent(model)}`).then(res => res.json()).then(tipes => {
+            fillSelect('percetakan', 'tipe', tipes);
+        });
+    });
+
+    // JASA dropdown dinamis
+    document.getElementById('jasa-select-jasa').addEventListener('change', function() {
+        let jasa = this.value;
+        fetch(`/api/jasa/jenis_by_jasa/${encodeURIComponent(jasa)}`).then(res => res.json()).then(jenis => {
+            fillSelect('jasa', 'jenis', jenis);
+            document.getElementById('jenis-select-jasa').dispatchEvent(new Event('change'));
+        });
+    });
+    document.getElementById('jenis-select-jasa').addEventListener('change', function() {
+        let jenis = this.value;
+        fetch(`/api/jasa/tipe_by_jenis/${encodeURIComponent(jenis)}`).then(res => res.json()).then(tipes => {
+            fillSelect('jasa', 'tipe', tipes);
+        });
+    });
+
+    // ========== SUBMIT FORM ==========
+    document.getElementById('form-katalog').addEventListener('submit', function(e) {
+        e.preventDefault();
+        const jenisData = document.getElementById('jenis-data').value;
+        const activeTab = loadActiveTab(); // Simpan tab aktif sebelum submit
+        
+        // Validasi input berdasarkan jenis data
+        let isValid = true;
+        let hargaInput = null;
+        
+        // Validasi khusus untuk masing-masing tab
+        if (jenisData === 'produk') {
+            const produk = document.getElementById('produk-select-produk').value;
+            const jenis = document.getElementById('jenis-select-produk').value;
+            const model = document.getElementById('model-select-produk').value;
+            
+            if (!produk || !jenis || !model) {
+                alert('Harap lengkapi semua field yang wajib diisi!');
+                isValid = false;
+            }
+        } 
+        else if (jenisData === 'kain') {
+            const toko = document.getElementById('toko-select-kain').value;
+            const jenis = document.getElementById('jenis-select-kain').value;
+            const warna = document.getElementById('warna-select-kain').value;
+            hargaInput = document.querySelector('#form-kain-content input[name="harga"]');
+            
+            if (!toko || !jenis || !warna || !hargaInput.value) {
+                alert('Harap lengkapi semua field yang wajib diisi!');
+                isValid = false;
+            }
+        } 
+        else if (jenisData === 'percetakan') {
+            const jenis = document.getElementById('jenis-select-percetakan').value;
+            const model = document.getElementById('model-select-percetakan').value;
+            const tipe = document.getElementById('tipe-select-percetakan').value;
+            hargaInput = document.querySelector('#form-percetakan-content input[name="harga"]');
+            
+            if (!jenis || !model || !tipe || !hargaInput.value) {
+                alert('Harap lengkapi semua field yang wajib diisi!');
+                isValid = false;
+            }
+        } 
+        else if (jenisData === 'jasa') {
+            const jasa = document.getElementById('jasa-select-jasa').value;
+            const jenis = document.getElementById('jenis-select-jasa').value;
+            const tipe = document.getElementById('tipe-select-jasa').value;
+            hargaInput = document.querySelector('#form-jasa-content input[name="harga"]');
+            
+            if (!jasa || !jenis || !tipe || !hargaInput.value) {
+                alert('Harap lengkapi semua field yang wajib diisi!');
+                isValid = false;
+            }
+        }
+        
+        // Validasi tambahan untuk harga jika ada
+        if (hargaInput && (isNaN(hargaInput.value) || parseFloat(hargaInput.value) <= 0)) {
+            hargaInput.classList.add('error');
+            alert('Harap isi harga dengan angka yang valid dan lebih besar dari 0');
+            isValid = false;
+        }
+        
+        if (!isValid) return false;
+        
+        const formData = new FormData(this);
+        const action = this.getAttribute('action');
+        const saveBtn = this.querySelector('.btn-save');
+        
+        // Tampilkan loading state
+        saveBtn.disabled = true;
+        saveBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Menyimpan...';
+        
+        fetch(action, { 
+            method: 'POST', 
+            body: formData 
+        })
+        .then(response => {
+            if (!response.ok) {
+                throw new Error('Network response was not ok');
+            }
+            return response.json();
+        })
+        .then(data => {
+            if (data.status === 'success') {
+                // Pertahankan tab aktif setelah reload
+                saveActiveTab(activeTab);
+                window.location.reload();
+            } else {
+                throw new Error(data.message || 'Gagal menyimpan data');
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            alert(error.message || 'Terjadi kesalahan saat menyimpan data');
+        })
+        .finally(() => {
+            // Kembalikan tombol ke state normal
+            saveBtn.disabled = false;
+            saveBtn.innerHTML = 'Simpan';
+        });
+    });
+});
+
+// ========== Fungsi untuk menyimpan dan memuat tab aktif ==========
+function saveActiveTab(tabName) {
+    sessionStorage.setItem('activeKatalogTab', tabName);
+}
+
+function loadActiveTab() {
+    return sessionStorage.getItem('activeKatalogTab') || 'produk';
+}
+
+// Tab switching
+function openTab(tabName) {
+    document.querySelectorAll('.tab-content').forEach(tab => tab.classList.remove('active'));
+    document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+    document.getElementById(tabName + '-tab').classList.add('active');
+    document.querySelector(`.tab-btn[data-tab="${tabName}"]`).classList.add('active');
+    
+    // Simpan tab yang sedang aktif
+    saveActiveTab(tabName);
+}
+
+function closeForm() { document.getElementById('form-modal').style.display = 'none'; }
+
+function hapusData(kategori, id) {
+    let url = "";
+    if (kategori === 'bahan') url = `/hapus_bahan/${id}`;
+    else url = `/hapus_${kategori}/${id}`;
+    if (!confirm('Hapus data ini?')) return;
+    fetch(url, { method: 'POST' })
+    .then(response => response.json())
+    .then(data => { if (data.status === 'success') window.location.reload(); else alert(data.message || 'Gagal hapus data'); })
+    .catch(() => alert('Gagal hapus data'));
+}
+</script>
+{% endblock %}
